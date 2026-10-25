@@ -1,0 +1,200 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="Source Files\core">
+      <UniqueIdentifier>{b00b8408-eb23-4662-a6d8-4a35ad936eea}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\window">
+      <UniqueIdentifier>{6210c7b0-df71-43f5-9ef9-9da68ebe6f87}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\render">
+      <UniqueIdentifier>{5d285157-66ef-4a66-8fa6-39d23f0530aa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\render\Shader">
+      <UniqueIdentifier>{1b18fbba-af6b-4b7f-902d-f96fb710fc73}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\render\buffer">
+      <UniqueIdentifier>{38cb031e-337b-49d2-891f-75ddf58b05d1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Asset">
+      <UniqueIdentifier>{8d976f55-ff93-400e-a324-6aedc7871ee9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Asset\Shader">
+      <UniqueIdentifier>{2e3dff20-531a-4692-b61d-57dc78b8ac10}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\render\object">
+      <UniqueIdentifier>{5ff8e527-b950-4443-aa5f-df25f5fa599d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\game">
+      <UniqueIdentifier>{8ec25c09-6a40-44c9-b97f-d5b4a9ecc3d1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\util">
+      <UniqueIdentifier>{7a243e68-81ac-4769-a7ca-15f3630148db}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\render\manager">
+      <UniqueIdentifier>{eed4589f-c735-4d90-a823-ddfc33bda4c9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\render\renderUtils">
+      <UniqueIdentifier>{d7a104ba-6549-43b2-b619-736e2b79961a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Asset\Shader\post">
+      <UniqueIdentifier>{5c9ff386-0f38-46ad-8306-5bfde9deb154}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Asset\Shader\generic">
+      <UniqueIdentifier>{9ea2e85b-8d33-4c6f-a84a-0351310dc03a}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\core\main.cpp">
+      <Filter>Source Files\core</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\swApp.cpp">
+      <Filter>Source Files\core</Filter>
+    </ClCompile>
+    <ClCompile Include="src\window\swWindow.cpp">
+      <Filter>Source Files\window</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\gl.c">
+      <Filter>Source Files\core</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\Shader\Shader.cpp">
+      <Filter>Source Files\render\Shader</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\buffer\VBO.cpp">
+      <Filter>Source Files\render\buffer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\buffer\EBO.cpp">
+      <Filter>Source Files\render\buffer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\buffer\VAO.cpp">
+      <Filter>Source Files\render\buffer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\object\Mesh.cpp">
+      <Filter>Source Files\render\object</Filter>
+    </ClCompile>
+    <ClCompile Include="src\game\camera.cpp">
+      <Filter>Source Files\game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\util\UUID.cpp">
+      <Filter>Source Files\util</Filter>
+    </ClCompile>
+    <ClCompile Include="src\util\time.cpp">
+      <Filter>Source Files\util</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\object\Model.cpp">
+      <Filter>Source Files\render\object</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\object\texture2D.cpp">
+      <Filter>Source Files\render\object</Filter>
+    </ClCompile>
+    <ClCompile Include="src\util\imageResize.cpp">
+      <Filter>Source Files\util</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\buffer\UBO.cpp">
+      <Filter>Source Files\render\buffer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\renderer.cpp">
+      <Filter>Source Files\render</Filter>
+    </ClCompile>
+    <ClCompile Include="src\game\EntityHandler.cpp">
+      <Filter>Source Files\game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\util\transform.cpp">
+      <Filter>Source Files\util</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\manager\modelManager.cpp">
+      <Filter>Source Files\render\manager</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\renderUtils\renderQuad.cpp">
+      <Filter>Source Files\render\renderUtils</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\core\swApp.h">
+      <Filter>Source Files\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\window\swWindow.h">
+      <Filter>Source Files\window</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\Shader\Shader.h">
+      <Filter>Source Files\render\Shader</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\buffer\VBO.h">
+      <Filter>Source Files\render\buffer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\buffer\EBO.h">
+      <Filter>Source Files\render\buffer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\buffer\VAO.h">
+      <Filter>Source Files\render\buffer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\object\Mesh.h">
+      <Filter>Source Files\render\object</Filter>
+    </ClInclude>
+    <ClInclude Include="src\game\camera.h">
+      <Filter>Source Files\game</Filter>
+    </ClInclude>
+    <ClInclude Include="src\util\UUID.h">
+      <Filter>Source Files\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\util\time.h">
+      <Filter>Source Files\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\object\Model.h">
+      <Filter>Source Files\render\object</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\object\texture2D.h">
+      <Filter>Source Files\render\object</Filter>
+    </ClInclude>
+    <ClInclude Include="src\util\imageResize.h">
+      <Filter>Source Files\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\buffer\UBO.h">
+      <Filter>Source Files\render\buffer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\renderer.h">
+      <Filter>Source Files\render</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\swGL.h">
+      <Filter>Source Files\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\game\EntityHandler.h">
+      <Filter>Source Files\game</Filter>
+    </ClInclude>
+    <ClInclude Include="src\util\transform.h">
+      <Filter>Source Files\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\manager\modelManager.h">
+      <Filter>Source Files\render\manager</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\renderUtils\RenderQuad.h">
+      <Filter>Source Files\render\renderUtils</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Asset\Shader\demo.vert">
+      <Filter>Asset\Shader</Filter>
+    </None>
+    <None Include="Asset\Shader\demo.frag">
+      <Filter>Asset\Shader</Filter>
+    </None>
+    <None Include="Asset\Shader\post\renderTarget.frag">
+      <Filter>Asset\Shader\post</Filter>
+    </None>
+    <None Include="Asset\Shader\generic\renderquad.vert">
+      <Filter>Asset\Shader\generic</Filter>
+    </None>
+  </ItemGroup>
+</Project>

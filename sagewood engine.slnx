@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="sagewood engine.vcxproj" Id="5a130ebd-9448-4c79-9e79-ca4f665df0ce" />
+</Solution>

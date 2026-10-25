@@ -1,0 +1,228 @@
+#include "renderer.h"
+#include <render/manager/modelManager.h>
+#include <render/renderUtils/RenderQuad.h>
+
+namespace sage {
+	Renderer::Renderer(Window& window, entityHandler& eh) : mainWindow{ window }, scene{ eh } {
+		// pretty sure inits too soon compared to glfw, glad and stuff so dont put opengl specific stuff in here
+	}
+
+	Renderer::~Renderer(){
+	}
+
+	void Renderer::setRenderer(renderers renderer){
+
+		int width = 1, height = 1;
+		mainWindow.getExtents(width, height);
+
+		// just for now recreate renderTarget 
+		destroyRenderTarget();
+		createRenderTarget(width, height);
+
+		// before we set current render, we should use what current renderer already is to unallocate the buffers
+		switch (currentRenderer){
+		case sage::Renderer::none:
+			break;
+		case sage::Renderer::forward:
+			destroyForward();
+			break;
+		case sage::Renderer::deferred:
+			
+			break;
+		default:
+			break;
+		}
+
+		currentRenderer = renderer;
+
+		// bunch of initialization code probably for the buffers
+		switch (currentRenderer) {
+		case sage::Renderer::none:
+			break;
+		case sage::Renderer::forward:
+			createForward();
+			break;
+		case sage::Renderer::deferred:
+			
+			break;
+		default:
+			break;
+		}
+
+	}
+
+	void Renderer::createBuffers(){
+
+		RenderQuad::init();
+
+		// generate UBOs
+		cameraUBO.create(GL_DYNAMIC_DRAW, sizeof(uboCameraData));
+		cameraUBO.bind(0); // set binding to 0
+	}
+
+	void Renderer::wipeBuffers(){
+		// wipe ubos
+		cameraUBO.Delete();
+
+		// will force to deallocate everything
+		setRenderer(renderers::none);
+		destroyRenderTarget(); // call this here temp
+
+		RenderQuad::Delete();
+	}
+
+	void Renderer::handleResize(Camera& camera){
+
+		if (!mainWindow.wasWindowResized()) return;
+
+
+		int w = 1; int h = 1;
+
+		mainWindow.getExtents(w, h);
+		glViewport(0, 0, w, h);
+		camera.SetViewportSize(w, h);
+
+		resizeRenderTarget(w, h);
+
+		mainWindow.resetWindowResizedFlag();
+
+	}
+
+	void Renderer::draw(Camera& camera){
+
+		// prep ubos
+		CameraData.camMatrix = camera.cameraMatrix;
+		CameraData.invProjection = camera.invProjection;
+		CameraData.invView = camera.invView;
+		CameraData.position = glm::vec4(camera.position, 1.0);
+
+		// update buffers
+		cameraUBO.update(&CameraData, sizeof(uboCameraData));
+
+		// clear render target
+		glBindFramebuffer(GL_FRAMEBUFFER, renderTargetID);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+
+		glEnable(GL_DEPTH_TEST);
+		glDepthFunc(GL_LESS);
+		glEnable(GL_CULL_FACE);
+
+		switch (currentRenderer){
+		case sage::Renderer::none:
+			break;
+		case sage::Renderer::forward:
+			drawSceneForward();
+			break;
+		case sage::Renderer::deferred:
+			break;
+		default:
+			break;
+		}
+
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+		// I hate opengl for making me have to do these between passes
+		glEnable(GL_DEPTH_TEST);
+		glDepthFunc(GL_LESS);
+		glEnable(GL_CULL_FACE);
+
+		// clear backbuffer
+		glClearColor(0.8f, 0.8f, 0.9f, 1.0f);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+		// should draw to renderquad, do pingpong if post processing and using imgui
+
+		// probably need shader to be bound
+
+		renderTargetShader.Activate();
+
+		renderTargetShader.setTexture2D(0, renderTargetTexture);
+
+		RenderQuad::draw();
+
+	}
+
+	void Renderer::drawSceneForward(){
+		//return;
+		forwardShader.Activate();
+
+		for (auto& ent : scene.entities) {
+			
+			if (!ent.render.doRender) continue;
+
+			switch (ent.render.renderType){
+				case entityHandler::type_model:
+					// validate index < probably do these outside of the draw function on dirty to save on performance
+					modelManager::validateIndexID(ent.render.renderIndex, ent.render.renderid);
+					//if (!modelManager::isIndexValid(ent.render.renderIndex)) {
+					//	std::cout << "out of bounds - ind: " << ent.render.renderIndex << std::endl;
+					//	continue;
+					//}
+
+					// draw
+					modelManager::draw(forwardShader, ent.transform.matrix, ent.render.renderIndex);
+
+				break;
+			default:
+				break;
+			}
+		}
+	}
+
+	void Renderer::createRenderTarget(int width, int height){
+		glGenFramebuffers(1, &renderTargetID);
+		glBindFramebuffer(GL_FRAMEBUFFER, renderTargetID);
+		// GEN TEX and bind tex to fbo
+		glGenTextures(1, &renderTargetTexture);
+		glBindTexture(GL_TEXTURE_2D, renderTargetTexture);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB16F, width, height, 0, GL_RGB, GL_FLOAT, NULL);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, renderTargetTexture, 0);
+
+		glGenRenderbuffers(1, &renderTargetRBO);
+		glBindRenderbuffer(GL_RENDERBUFFER, renderTargetRBO);
+		glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
+		glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, renderTargetRBO);
+
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+		renderTargetShader.LoadShader("Asset/Shader/generic/renderquad.vert", "Asset/Shader/post/renderTarget.frag");
+	}
+
+	void Renderer::resizeRenderTarget(int width, int height){
+		glBindTexture(GL_TEXTURE_2D, renderTargetTexture);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB16F, width, height, 0, GL_RGB, GL_FLOAT, NULL);
+		glBindTexture(GL_TEXTURE_2D, 0);
+
+		// update renderbuffer texture
+		glBindRenderbuffer(GL_RENDERBUFFER, renderTargetRBO);
+		glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
+		glBindRenderbuffer(GL_RENDERBUFFER, 0);
+
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	}
+
+	void Renderer::destroyRenderTarget(){
+		glDeleteFramebuffers(1, &renderTargetID);
+		glDeleteTextures(1, &renderTargetTexture);
+		glDeleteRenderbuffers(1, &renderTargetRBO);
+		renderTargetShader.Delete();
+	}
+
+	void Renderer::createForward(){
+
+		std::cout << "Forward pipeline initialization" << std::endl;
+
+		forwardShader.LoadShader("Asset/Shader/demo.vert", "Asset/Shader/demo.frag");
+	}
+
+	void Renderer::destroyForward(){
+		std::cout << "Forward pipeline deinitialization" << std::endl;
+
+		forwardShader.Delete();
+	}
+
+}
