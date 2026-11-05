@@ -55,6 +55,15 @@
     <Filter Include="Asset\Shader\generic">
       <UniqueIdentifier>{9ea2e85b-8d33-4c6f-a84a-0351310dc03a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source Files\game\voxel">
+      <UniqueIdentifier>{a2602dd6-c4e9-4245-84bf-62c59e3d6fba}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\physics">
+      <UniqueIdentifier>{f0aa495b-5681-4664-bd42-8c7c99b21904}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\render\pipeline">
+      <UniqueIdentifier>{ab7b9a89-1d4b-4f47-a108-d6fb84700d08}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\core\main.cpp">
@@ -120,6 +129,21 @@
     <ClCompile Include="src\render\renderUtils\renderQuad.cpp">
       <Filter>Source Files\render\renderUtils</Filter>
     </ClCompile>
+    <ClCompile Include="src\game\voxel\chunk.cpp">
+      <Filter>Source Files\game\voxel</Filter>
+    </ClCompile>
+    <ClCompile Include="src\game\voxel\vxWorld.cpp">
+      <Filter>Source Files\game\voxel</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\collision.cpp">
+      <Filter>Source Files\physics</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\dynamics.cpp">
+      <Filter>Source Files\physics</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\object\texture2Darray.cpp">
+      <Filter>Source Files\render\object</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\core\swApp.h">
@@ -182,6 +206,30 @@
     <ClInclude Include="src\render\renderUtils\RenderQuad.h">
       <Filter>Source Files\render\renderUtils</Filter>
     </ClInclude>
+    <ClInclude Include="src\game\voxel\chunk.h">
+      <Filter>Source Files\game\voxel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\game\voxel\vxWorld.h">
+      <Filter>Source Files\game\voxel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\collision.h">
+      <Filter>Source Files\physics</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\dynamics.h">
+      <Filter>Source Files\physics</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\object\texture2Darray.h">
+      <Filter>Source Files\render\object</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\swSTB_IMAGE.h">
+      <Filter>Source Files\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\pipelines\ssao.h">
+      <Filter>Source Files\render\pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="src\util\swMath.h">
+      <Filter>Source Files\util</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="Asset\Shader\demo.vert">
@@ -195,6 +243,12 @@
     </None>
     <None Include="Asset\Shader\generic\renderquad.vert">
       <Filter>Asset\Shader\generic</Filter>
+    </None>
+    <None Include="Asset\Shader\vxRaster.vert">
+      <Filter>Asset\Shader</Filter>
+    </None>
+    <None Include="Asset\Shader\vxRaster.frag">
+      <Filter>Asset\Shader</Filter>
     </None>
   </ItemGroup>
 </Project>

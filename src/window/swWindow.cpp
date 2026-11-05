@@ -1,4 +1,5 @@
 #include "swWindow.h"
+#include <stb/stb_image.h>
 
 namespace sage {
 
@@ -14,6 +15,23 @@ namespace sage {
 	Window::~Window(){
 		glfwDestroyWindow(window);
 		glfwTerminate();
+	}
+
+	void Window::setWindowIcon(const char* path){
+		int iconW, iconH;
+		int iconChannels;
+		stbi_set_flip_vertically_on_load(false);
+
+		unsigned char* pixelsIcon = stbi_load(path, &iconW, &iconH, &iconChannels, STBI_rgb_alpha);
+
+		GLFWimage Iconinages[1];
+		Iconinages[0].width = iconW;
+		Iconinages[0].height = iconH;
+		Iconinages[0].pixels = pixelsIcon;
+
+		glfwSetWindowIcon(window, 1, Iconinages);
+
+		stbi_image_free(pixelsIcon);
 	}
 
 	void Window::setVSync(bool enabled){
@@ -35,7 +53,7 @@ namespace sage {
 		glfwWindowHint(GLFW_RESIZABLE, 1);
 		glfwWindowHint(GLFW_MAXIMIZED, 0);
 		glfwWindowHint(GLFW_DEPTH_BITS, 32);
-		//glfwWindowHint(GLFW_SRGB_CAPABLE, GLFW_TRUE);
+		glfwWindowHint(GLFW_SRGB_CAPABLE, GLFW_TRUE);
 
 		window = glfwCreateWindow(width, height, windowName.c_str(), nullptr, nullptr);
 

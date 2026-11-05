@@ -1,8 +1,10 @@
 #include "renderer.h"
 #include <render/manager/modelManager.h>
 #include <render/renderUtils/RenderQuad.h>
+#include <util/UUID.h> // temp
 
 namespace sage {
+	//, vxWorld& world  , mainWorld(world)
 	Renderer::Renderer(Window& window, entityHandler& eh) : mainWindow{ window }, scene{ eh } {
 		// pretty sure inits too soon compared to glfw, glad and stuff so dont put opengl specific stuff in here
 	}
@@ -52,12 +54,31 @@ namespace sage {
 	}
 
 	void Renderer::createBuffers(){
-
 		RenderQuad::init();
 
 		// generate UBOs
 		cameraUBO.create(GL_DYNAMIC_DRAW, sizeof(uboCameraData));
 		cameraUBO.bind(0); // set binding to 0
+
+		/*
+		VoxelAlbedos = new Texture2Darray();
+
+		std::vector<std::string> vxWorld = {
+			"Asset/Texture/missing.png",
+			"Asset/Texture/dirt.png",
+			"Asset/Texture/grassside.png",
+			"Asset/Texture/grasstop.png",
+			"Asset/Texture/stone.png",
+			"Asset/Texture/snow.png"
+		};
+
+		VoxelAlbedos->argument.hasMipmaps = true;
+		VoxelAlbedos->argument.flipVertical = true;
+		VoxelAlbedos->argument.TEXTURE_MIN_FILTER = GL_NEAREST_MIPMAP_NEAREST;
+		VoxelAlbedos->argument.TEXTURE_MAX_FILTER = GL_NEAREST;
+
+		VoxelAlbedos->create(vxWorld, "albedo", 16, 16, 0);
+		*/
 	}
 
 	void Renderer::wipeBuffers(){
@@ -69,6 +90,13 @@ namespace sage {
 		destroyRenderTarget(); // call this here temp
 
 		RenderQuad::Delete();
+
+		/*
+		VoxelAlbedos->Delete();
+
+		delete VoxelAlbedos;
+		VoxelAlbedos = nullptr;
+		*/
 	}
 
 	void Renderer::handleResize(Camera& camera){
@@ -107,6 +135,11 @@ namespace sage {
 		glDepthFunc(GL_LESS);
 		glEnable(GL_CULL_FACE);
 
+		//glDisable(GL_FRAMEBUFFER_SRGB);
+
+		glEnable(GL_FRAMEBUFFER_SRGB);
+		/**/
+
 		switch (currentRenderer){
 		case sage::Renderer::none:
 			break;
@@ -119,6 +152,12 @@ namespace sage {
 			break;
 		}
 
+		//chunkShader.Activate();
+		//chunkShader.setHandleui64ARB("vxALB", VoxelAlbedos->fetchTextureHandle());
+		//mainWorld.draw(chunkShader);
+		
+		
+		// end of main draw
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
 		// I hate opengl for making me have to do these between passes
@@ -127,9 +166,11 @@ namespace sage {
 		glEnable(GL_CULL_FACE);
 
 		// clear backbuffer
-		glClearColor(0.8f, 0.8f, 0.9f, 1.0f);
+		glClearColor(0.26f, 0.49f, 1.0f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+		glEnable(GL_FRAMEBUFFER_SRGB);
+	
 		// should draw to renderquad, do pingpong if post processing and using imgui
 
 		// probably need shader to be bound
@@ -137,6 +178,7 @@ namespace sage {
 		renderTargetShader.Activate();
 
 		renderTargetShader.setTexture2D(0, renderTargetTexture);
+		renderTargetShader.setTexture2D(1, depthTexture);
 
 		RenderQuad::draw();
 
@@ -182,10 +224,19 @@ namespace sage {
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, renderTargetTexture, 0);
 
-		glGenRenderbuffers(1, &renderTargetRBO);
-		glBindRenderbuffer(GL_RENDERBUFFER, renderTargetRBO);
-		glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
-		glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, renderTargetRBO);
+		glGenTextures(1, &depthTexture);
+		glBindTexture(GL_TEXTURE_2D, depthTexture);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, width, height, 0, GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, NULL);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depthTexture, 0);
+
+		//glGenRenderbuffers(1, &renderTargetRBO);
+		//glBindRenderbuffer(GL_RENDERBUFFER, renderTargetRBO);
+		//glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
+		//glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, renderTargetRBO);
 
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
@@ -197,10 +248,15 @@ namespace sage {
 		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB16F, width, height, 0, GL_RGB, GL_FLOAT, NULL);
 		glBindTexture(GL_TEXTURE_2D, 0);
 
+		glBindTexture(GL_TEXTURE_2D, depthTexture);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, width, height, 0, GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, NULL);
+		glBindTexture(GL_TEXTURE_2D, 0);
+
+
 		// update renderbuffer texture
-		glBindRenderbuffer(GL_RENDERBUFFER, renderTargetRBO);
-		glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
-		glBindRenderbuffer(GL_RENDERBUFFER, 0);
+		//glBindRenderbuffer(GL_RENDERBUFFER, renderTargetRBO);
+		//glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
+		//glBindRenderbuffer(GL_RENDERBUFFER, 0);
 
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 	}
@@ -208,6 +264,7 @@ namespace sage {
 	void Renderer::destroyRenderTarget(){
 		glDeleteFramebuffers(1, &renderTargetID);
 		glDeleteTextures(1, &renderTargetTexture);
+		glDeleteTextures(1, &depthTexture);
 		glDeleteRenderbuffers(1, &renderTargetRBO);
 		renderTargetShader.Delete();
 	}
@@ -217,12 +274,16 @@ namespace sage {
 		std::cout << "Forward pipeline initialization" << std::endl;
 
 		forwardShader.LoadShader("Asset/Shader/demo.vert", "Asset/Shader/demo.frag");
+
+		//chunkShader.LoadShader("Asset/Shader/vxRaster.vert", "Asset/Shader/vxRaster.frag");
 	}
 
 	void Renderer::destroyForward(){
 		std::cout << "Forward pipeline deinitialization" << std::endl;
 
 		forwardShader.Delete();
+
+		//chunkShader.Delete();
 	}
 
 }

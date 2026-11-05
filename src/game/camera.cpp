@@ -11,6 +11,8 @@ namespace sage {
 		this->width = width;
 		this->height = height;
 		this->position = position;
+
+        dynamicComponent.doesGravity = true;
 	}
 
 	void Camera::SetViewportSize(int newWidth, int newHeight) {
@@ -144,6 +146,10 @@ namespace sage {
         if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)
             speed = (10.0f + s_scrollSpeed);
         else speed = (5.0f + s_scrollSpeed);
+    }
+
+    void Camera::physicsUpdate(glm::vec3 gravity, float deltatime){
+        dynamics::updateComponent(dynamicComponent, position, gravity, deltatime);
     }
 
 }

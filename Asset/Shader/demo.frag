@@ -34,7 +34,8 @@ void main(){
 	mat3 nTBN = mat3(nTangent, nBitangent, nNormal);
 	vec3 newNormal = normalize(nTBN * normalTex);
 
-	vec3 lightDirection = vec3(-1.0f, 0.0f, 0.75f);
+	
+	vec3 lightDirection = vec3(1.0f, 0.75f, 0.75f);
     float diffuse = max(dot(newNormal, lightDirection), 0.0f);
 
 

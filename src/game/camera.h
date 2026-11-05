@@ -4,6 +4,8 @@
 #include <glm/glm.hpp>
 #include <GLFW/glfw3.h>
 
+#include <physics/dynamics.h>
+
 namespace sage {
 
 	class Camera
@@ -27,6 +29,8 @@ namespace sage {
 
 		bool dirty = false;
 
+		dynamics::physicsDynamicsComponent dynamicComponent;
+
 		Camera(int width, int height, glm::vec3 position);
 
 		void SetViewportSize(int newWidth, int newHeight);
@@ -36,6 +40,9 @@ namespace sage {
 		void inputsMouse(GLFWwindow* window);
 
 		void Inputs(GLFWwindow* window, float deltatime);
+
+		void physicsUpdate(glm::vec3 gravity, float deltatime);
+
 
 	private:
 		bool MouseState = true, toggleESC = true; bool firstClick = false;

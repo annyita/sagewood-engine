@@ -68,12 +68,15 @@ namespace sage {
         //glDisable(GL_BLEND);
 
         //glBindTexture(GL_TEXTURE_2D, 0);
+        VAO.Unbind();
     }
 
     void Mesh::setupMesh() {
+        VAO.generateVAO();
         VAO.Bind();
 
-        nVBO.generateVBO(builder.vertices);
+        nVBO.generateVBO(builder.vertices.data(), builder.vertices.size() * sizeof(Vertex));
+        //nVBO.generateVBO(builder.vertices); exactly the same as the commented out line, i just did this because, the embeded vertex struct one kinda is bad for having different vertex structs
         nEBO.generateEBO(builder.indices);
 
         const size_t stride = sizeof(Vertex);

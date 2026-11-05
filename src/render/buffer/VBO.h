@@ -22,6 +22,7 @@ class VBO
 public:
 	GLuint ID;
 	
+	void generateVBO(const void* data, size_t size);
 	void generateVBO(std::vector<Vertex>& vertices);
 	void generateVBO(std::vector<glm::mat4>& mat4s);
 	//VBO(std::vector<Vertex>& vertices);

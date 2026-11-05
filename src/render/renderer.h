@@ -13,6 +13,10 @@
 
 #include <render/buffer/UBO.h>
 
+#include <game/voxel/vxWorld.h>
+
+#include <render/object/texture2Darray.h>
+
 namespace sage {
 
 	class Renderer{
@@ -24,7 +28,7 @@ namespace sage {
 		deferred = 2
 		};
 
-		Renderer(Window& window, entityHandler& eh);
+		Renderer(Window& window, entityHandler& eh); // , vxWorld& world
 		~Renderer();
 
 		Renderer(const Renderer&) = delete;
@@ -46,6 +50,11 @@ namespace sage {
 		Window& mainWindow;
 		entityHandler& scene;
 
+		// vx
+		//vxWorld& mainWorld;
+		//Shader chunkShader;
+		//Texture2Darray* VoxelAlbedos;
+
 		renderers currentRenderer = renderers::none;
 		// UBOS
 
@@ -63,6 +72,7 @@ namespace sage {
 		// render target
 		GLuint renderTargetID; // render target should be allocated no matter
 		GLuint renderTargetTexture;
+		GLuint depthTexture;
 		GLuint renderTargetRBO;
 		
 		Shader renderTargetShader;
@@ -77,6 +87,5 @@ namespace sage {
 
 		void createForward();
 		void destroyForward();
-
 	};
 }

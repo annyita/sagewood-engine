@@ -1,7 +1,6 @@
 #include"VAO.h"
 
-VAO::VAO()
-{
+void VAO::generateVAO(){
 	glGenVertexArrays(1, &ID);
 }
 
@@ -13,25 +12,21 @@ void VAO::LinkAttribI(VBO& VBO, GLuint layout, GLuint numComponents, GLenum type
 	VBO.Unbind();
 }
 
-void VAO::LinkAttrib(VBO& VBO, GLuint layout, GLuint numComponets, GLenum type, GLenum normalized, GLsizeiptr stride, void* offset)
-{
+void VAO::LinkAttrib(VBO& VBO, GLuint layout, GLuint numComponets, GLenum type, GLenum normalized, GLsizeiptr stride, void* offset){
 	VBO.Bind(); // normalized was GL_FALSE
 	glVertexAttribPointer(layout, numComponets, type, normalized, stride, offset);
 	glEnableVertexAttribArray(layout);
 	VBO.Unbind();
 }
 
-void VAO::Bind()
-{
+void VAO::Bind(){
 	glBindVertexArray(ID);
 }
 
-void VAO::Unbind()
-{
+void VAO::Unbind(){
 	glBindVertexArray(0);
 }
 
-void VAO::Delete()
-{
+void VAO::Delete(){
 	glDeleteVertexArrays(1, &ID);
 }

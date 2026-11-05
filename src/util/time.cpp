@@ -5,6 +5,7 @@
 namespace sage {
 
     Time::timer Time::mainTimer;
+    Time::timer Time::workerTimer;
 
     void Time::updateTimer(timer& t) {
         t.priorTime = t.time;

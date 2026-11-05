@@ -20,6 +20,8 @@ namespace sage {
 		void getExtents(int& w, int& h) { w = width; h = height; }
 		bool shouldClose() { return glfwWindowShouldClose(window); }
 
+		void setWindowIcon(const char* path);
+
 		void setVSync(bool enabled);
 
 		GLFWwindow* getWindowPointer() { return window; };

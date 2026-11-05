@@ -14,6 +14,7 @@ namespace sage {
 		};
 
 		static timer mainTimer;
+		static timer workerTimer;
 
 		static void updateTimer(timer& t);
 

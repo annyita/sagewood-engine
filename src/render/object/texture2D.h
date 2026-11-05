@@ -27,11 +27,11 @@ namespace sage {
 		Texture2D();
 		~Texture2D();
 
-		void create(glm::vec4 colour, const char* type, GLuint slot);
-		void create(const char* file, const char* type, GLuint slot);
-
 		Texture2D(const Texture2D&) = delete;
 		Texture2D& operator=(const Texture2D&) = delete;
+
+		void create(glm::vec4 colour, const char* type, GLuint slot);
+		void create(const char* file, const char* type, GLuint slot);
 
 		void Bind(); // assumes slot
 		void Bind(GLuint slot);

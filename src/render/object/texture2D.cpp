@@ -120,10 +120,8 @@ namespace sage {
 		glBindTexture(GL_TEXTURE_2D, ID);
 
 		// set parameters
-
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, argument.TEXTURE_MIN_FILTER);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, argument.TEXTURE_MAX_FILTER);
-
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, argument.TEXTURE_WRAP_S);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, argument.TEXTURE_WRAP_T);
 
@@ -162,6 +160,7 @@ namespace sage {
 		
 		if (ID != 0) {
 			glDeleteTextures(1, &ID);
+			ID = 0;
 		}
 	}
 

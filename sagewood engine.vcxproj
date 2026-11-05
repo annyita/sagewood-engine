@@ -24,6 +24,10 @@
     <ClCompile Include="src\core\swApp.cpp" />
     <ClCompile Include="src\game\camera.cpp" />
     <ClCompile Include="src\game\EntityHandler.cpp" />
+    <ClCompile Include="src\game\voxel\chunk.cpp" />
+    <ClCompile Include="src\game\voxel\vxWorld.cpp" />
+    <ClCompile Include="src\physics\collision.cpp" />
+    <ClCompile Include="src\physics\dynamics.cpp" />
     <ClCompile Include="src\render\buffer\EBO.cpp" />
     <ClCompile Include="src\render\buffer\UBO.cpp" />
     <ClCompile Include="src\render\buffer\VAO.cpp" />
@@ -32,6 +36,7 @@
     <ClCompile Include="src\render\object\Mesh.cpp" />
     <ClCompile Include="src\render\object\Model.cpp" />
     <ClCompile Include="src\render\object\texture2D.cpp" />
+    <ClCompile Include="src\render\object\texture2Darray.cpp" />
     <ClCompile Include="src\render\renderer.cpp" />
     <ClCompile Include="src\render\renderUtils\renderQuad.cpp" />
     <ClCompile Include="src\render\Shader\Shader.cpp" />
@@ -44,8 +49,13 @@
   <ItemGroup>
     <ClInclude Include="src\core\swApp.h" />
     <ClInclude Include="src\core\swGL.h" />
+    <ClInclude Include="src\core\swSTB_IMAGE.h" />
     <ClInclude Include="src\game\camera.h" />
     <ClInclude Include="src\game\EntityHandler.h" />
+    <ClInclude Include="src\game\voxel\chunk.h" />
+    <ClInclude Include="src\game\voxel\vxWorld.h" />
+    <ClInclude Include="src\physics\collision.h" />
+    <ClInclude Include="src\physics\dynamics.h" />
     <ClInclude Include="src\render\buffer\EBO.h" />
     <ClInclude Include="src\render\buffer\UBO.h" />
     <ClInclude Include="src\render\buffer\VAO.h" />
@@ -54,10 +64,13 @@
     <ClInclude Include="src\render\object\Mesh.h" />
     <ClInclude Include="src\render\object\Model.h" />
     <ClInclude Include="src\render\object\texture2D.h" />
+    <ClInclude Include="src\render\object\texture2Darray.h" />
+    <ClInclude Include="src\render\pipelines\ssao.h" />
     <ClInclude Include="src\render\renderer.h" />
     <ClInclude Include="src\render\renderUtils\RenderQuad.h" />
     <ClInclude Include="src\render\Shader\Shader.h" />
     <ClInclude Include="src\util\imageResize.h" />
+    <ClInclude Include="src\util\swMath.h" />
     <ClInclude Include="src\util\time.h" />
     <ClInclude Include="src\util\transform.h" />
     <ClInclude Include="src\util\UUID.h" />
@@ -68,6 +81,8 @@
     <None Include="Asset\Shader\demo.vert" />
     <None Include="Asset\Shader\generic\renderquad.vert" />
     <None Include="Asset\Shader\post\renderTarget.frag" />
+    <None Include="Asset\Shader\vxRaster.frag" />
+    <None Include="Asset\Shader\vxRaster.vert" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>

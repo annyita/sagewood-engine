@@ -8,6 +8,8 @@
 
 #include <game/camera.h>
 #include <game/EntityHandler.h>
+#include <game/voxel/vxWorld.h>
+#include <thread>
 
 namespace sage {
 
@@ -25,12 +27,14 @@ namespace sage {
 		application& operator=(const application&) = delete;
 
 		void run();
+		void workerThreadRun(GLFWwindow* window);
 
 	private:
 
 		Window mainWindow{ width, height, "Sagewood Engine" };
 		Camera camera{ width, height, glm::vec3(0.0)};
 		entityHandler scene{};
-		Renderer mainRenderer{ mainWindow, scene };
+		//vxWorld mainWorld{};
+		Renderer mainRenderer{ mainWindow, scene }; // , mainWorld 
 	};
 }
