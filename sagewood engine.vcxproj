@@ -37,6 +37,7 @@
     <ClCompile Include="src\render\object\Model.cpp" />
     <ClCompile Include="src\render\object\texture2D.cpp" />
     <ClCompile Include="src\render\object\texture2Darray.cpp" />
+    <ClCompile Include="src\render\pipelines\ssao.cpp" />
     <ClCompile Include="src\render\renderer.cpp" />
     <ClCompile Include="src\render\renderUtils\renderQuad.cpp" />
     <ClCompile Include="src\render\Shader\Shader.cpp" />
@@ -81,6 +82,8 @@
     <None Include="Asset\Shader\demo.vert" />
     <None Include="Asset\Shader\generic\renderquad.vert" />
     <None Include="Asset\Shader\post\renderTarget.frag" />
+    <None Include="Asset\Shader\post\ssao.frag" />
+    <None Include="Asset\Shader\post\ssaoBlur.frag" />
     <None Include="Asset\Shader\vxRaster.frag" />
     <None Include="Asset\Shader\vxRaster.vert" />
   </ItemGroup>

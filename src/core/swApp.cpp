@@ -12,8 +12,6 @@
 
 #include <util/UUID.h>
 
-#include <render/pipelines/ssao.h>
-
 namespace sage {
 
 	application::application() {
@@ -40,30 +38,21 @@ namespace sage {
 		mainRenderer.setRenderer(Renderer::renderers::forward);
 
 		entityHandler::entity bistro;
-		bistro.render.renderid = modelManager::create("Asset/Model/sponzacrytek/sponza.obj");
+		bistro.render.renderid = modelManager::create("Asset/Model/erato/erato.obj");
 		bistro.render.renderType = entityHandler::type_model;
 		bistro.render.doRender = true;
+		bistro.transform.scale = glm::vec3(0.15);
 
 		scene.create(std::move(bistro)); // move reference instead of copying
 		scene.transform(0);
 
 		//mainWorld.generate(12345678910);
-		//mainWorld.setSeed(12345678910);
-		//mainWorld.allocateChunks(4, 16, 16);
+	    mainWorld.setSeed(12345678910);
+		mainWorld.allocateChunks(4, 16, 16);
 
 		float ac = 0.0f;
 
 		camera.far = 1000.0f;
-
-		/*
-		std::vector<glm::vec3> ssaoKernels;
-		std::vector<glm::vec3> ssaoNoise;
-		ssao::generateSSAOAssets(ssaoKernels, ssaoNoise);
-		// debug print
-		for (size_t i = 0; i < ssaoKernels.size(); i++){
-			std::cout << "kernel : " << (i+1)<< " : " << ssaoKernels[i].x << ", " << ssaoKernels[i].y << ", " << ssaoKernels[i].z << std::endl;
-		}
-		*/
 
 		GLFWwindow* windowPointer = mainWindow.getWindowPointer();
 
@@ -80,8 +69,8 @@ namespace sage {
 
 			camera.updateMatrix();
 
-			//mainWorld.updateChunks(camera.position);
-			//mainWorld.uploadChunkQueue();
+			mainWorld.updateChunks(camera.position);
+			mainWorld.uploadChunkQueue();
 
      		mainRenderer.draw(camera);
 
@@ -126,7 +115,7 @@ namespace sage {
 		workerThread.join();
 		
 		// end
-		//mainWorld.destroy();
+		mainWorld.destroy();
 	}
 	
 	void application::workerThreadRun(GLFWwindow* window){

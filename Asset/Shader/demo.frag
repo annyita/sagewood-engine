@@ -38,8 +38,9 @@ void main(){
 	vec3 lightDirection = vec3(1.0f, 0.75f, 0.75f);
     float diffuse = max(dot(newNormal, lightDirection), 0.0f);
 
+	 vec3 sky = vec3(0.26f, 0.49f, 1.0f);
 
-	vec3 gi = vec3(diffuse + 0.3);
+	vec3 gi = vec3(diffuse) + sky;
 	vec3 final = albedo.rgb * gi + texture(texture_emission, texCoord).rgb * emissionPowerFactor;
 
 	FragColor = vec4(final, 1.0f);

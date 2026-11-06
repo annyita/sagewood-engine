@@ -144,6 +144,9 @@
     <ClCompile Include="src\render\object\texture2Darray.cpp">
       <Filter>Source Files\render\object</Filter>
     </ClCompile>
+    <ClCompile Include="src\render\pipelines\ssao.cpp">
+      <Filter>Source Files\render\pipeline</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\core\swApp.h">
@@ -249,6 +252,12 @@
     </None>
     <None Include="Asset\Shader\vxRaster.frag">
       <Filter>Asset\Shader</Filter>
+    </None>
+    <None Include="Asset\Shader\post\ssao.frag">
+      <Filter>Asset\Shader\post</Filter>
+    </None>
+    <None Include="Asset\Shader\post\ssaoBlur.frag">
+      <Filter>Asset\Shader\post</Filter>
     </None>
   </ItemGroup>
 </Project>

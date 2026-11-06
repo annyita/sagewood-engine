@@ -2,6 +2,7 @@
 
 layout(location = 0) uniform sampler2D renderTargetTexture;
 layout(location = 1) uniform sampler2D depthTexture;
+layout(location = 2) uniform sampler2D ssaoColour;
 
 out vec4 FragColor;
 
@@ -69,9 +70,15 @@ void main(){
     //float depth = texture(depthTexture , texCoord).r;
     //vec3 wp = WorldPosFromDepth(depth, nCamera.invProjection, nCamera.invView);
     //vec3 wn = reconstructWorldNormal(texCoord, getViewPos(texCoord, nCamera.invProjection), nCamera.invProjection, nCamera.invView);
+    float ssao = texture(ssaoColour, texCoord).r;
 
+    vec3 colour = texture(renderTargetTexture , texCoord).rgb;
+
+    float dramaticSSAO = pow(ssao, 1.0 / 0.5);
+
+    //FragColor.rgb = vec3(dramaticSSAO);
     //FragColor.rgb = wn;
     //FragColor.rgb = vec3(linearizeDepth(texture(depthTexture , texCoord).r, 0.001, 500.0));
-    FragColor.rgb = ACESFilm(texture(renderTargetTexture , texCoord).rgb * 0.5);
+    FragColor.rgb = ACESFilm((colour * ssao) * 0.5);
 	//FragColor.rgb = pow(ACESFilm(texture(renderTargetTexture , texCoord).rgb * 1.0), vec3(1.0 / 2.2));
 }

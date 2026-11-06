@@ -1,0 +1,95 @@
+#version 460 core
+layout(location = 0) out float ssaoColour;
+
+layout(location = 0) uniform sampler2D depthTexture;
+layout(location = 1) uniform sampler2D noiseTexture;
+layout(location = 2) uniform float noiseScale;
+
+in vec2 texCoord;
+
+layout (std140, binding = 0) uniform camera {
+    mat4 camMatrix;
+    mat4 invProjection;
+	mat4 invView;
+	vec4 position;
+} nCamera;
+
+uniform vec3 samples[64];
+
+// parameters
+int kernelSize = 64;
+float radius = 0.5;
+float bias = 0.025;
+
+vec3 viewPosFromDepth(float depth, mat4 invProjMatrix) {
+    float z = depth * 2.0 - 1.0;
+
+    vec4 clipSpacePosition = vec4(texCoord * 2.0 - 1.0, z, 1.0);
+    vec4 viewSpacePosition = invProjMatrix * clipSpacePosition;
+
+    // Perspective division
+    viewSpacePosition /= viewSpacePosition.w;
+
+    return viewSpacePosition.xyz;
+}
+
+// thanks dustmite
+vec3 getViewPos(vec2 uv, mat4 invProj){
+    float depth = texture(depthTexture, uv).r;
+    vec4 ndc = vec4(uv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
+    vec4 vp = invProj * ndc;
+    return vp.xyz / vp.w;
+}
+
+vec3 reconstructViewNormal(vec2 uv, vec3 vp, mat4 invProj){
+    vec2 texelSize = 1.0 / textureSize(depthTexture, 0);
+    vec3 viewTop = getViewPos(uv + vec2(0.0, texelSize.y), invProj);
+    vec3 viewRight = getViewPos(uv + vec2(texelSize.x, 0.0), invProj);
+    
+    vec3 dx = viewRight - vp;
+    vec3 dy = viewTop - vp;
+    
+    return normalize(cross(dx, dy));
+}
+
+vec3 reconstructWorldNormal(vec2 uv, vec3 vp, mat4 invProj, mat4 invView){
+    return normalize(mat3(invView) * reconstructViewNormal(uv, getViewPos(uv, invProj), invProj) );
+}
+
+void main(){
+    // inputs
+    float depth = texture(depthTexture , texCoord).r;
+    vec3 position = viewPosFromDepth(depth, nCamera.invProjection);
+    vec3 normal = reconstructViewNormal(texCoord, getViewPos(texCoord, nCamera.invProjection), nCamera.invProjection);
+    vec3 randomVector = normalize(texture(noiseTexture, texCoord * noiseScale).rgb);
+
+    // TBN
+    vec3 tangent = normalize(randomVector - normal * dot(randomVector, normal));
+    vec3 bitangent = cross(normal, tangent);
+    mat3 TBN = mat3(tangent, bitangent, normal);
+
+
+    //
+    float occlusion = 0.0;
+    for (int i = 0; i < kernelSize; ++i){
+    
+        // get sample position
+        vec3 samplePos = TBN * samples[i];
+        samplePos = position + samplePos * radius;
+
+        vec4 offset = vec4(samplePos, 1.0);
+        offset = inverse(nCamera.invProjection) * offset; // inverse expensive, please replace in a bit // view to clipspace 
+        offset.xyz /= offset.w; // perspective divide
+        offset.xyz = offset.xyz * 0.5 + 0.5; // transform into an NDC?
+    
+        float nsampleDepth = texture(depthTexture, offset.xy).r;
+        float sampleDepth = viewPosFromDepth(nsampleDepth, nCamera.invProjection).z;
+
+        float rangeCheck = smoothstep(0.0, 1.0, radius / abs(position.z - sampleDepth));
+        occlusion += (sampleDepth >= samplePos.z + bias ? 1.0 : 0.0) * rangeCheck;
+    }
+
+    occlusion = 1.0 - (occlusion / kernelSize);
+
+    ssaoColour = occlusion;
+}

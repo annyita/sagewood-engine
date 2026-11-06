@@ -28,7 +28,7 @@ namespace sage {
 		deferred = 2
 		};
 
-		Renderer(Window& window, entityHandler& eh); // , vxWorld& world
+		Renderer(Window& window, entityHandler& eh, vxWorld& world); // 
 		~Renderer();
 
 		Renderer(const Renderer&) = delete;
@@ -43,6 +43,8 @@ namespace sage {
 
 		void draw(Camera& camera);
 
+		int width = 0, height = 0;
+
 	private:
 
 		void drawSceneForward();
@@ -51,9 +53,9 @@ namespace sage {
 		entityHandler& scene;
 
 		// vx
-		//vxWorld& mainWorld;
-		//Shader chunkShader;
-		//Texture2Darray* VoxelAlbedos;
+		vxWorld& mainWorld;
+		Shader chunkShader;
+		Texture2Darray* VoxelAlbedos;
 
 		renderers currentRenderer = renderers::none;
 		// UBOS

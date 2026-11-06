@@ -2,10 +2,11 @@
 #include <render/manager/modelManager.h>
 #include <render/renderUtils/RenderQuad.h>
 #include <util/UUID.h> // temp
+#include <render/pipelines/ssao.h>
 
 namespace sage {
-	//, vxWorld& world  , mainWorld(world)
-	Renderer::Renderer(Window& window, entityHandler& eh) : mainWindow{ window }, scene{ eh } {
+	//  
+	Renderer::Renderer(Window& window, entityHandler& eh, vxWorld& world) : mainWindow{ window }, scene{ eh }, mainWorld(world) {
 		// pretty sure inits too soon compared to glfw, glad and stuff so dont put opengl specific stuff in here
 	}
 
@@ -20,6 +21,10 @@ namespace sage {
 		// just for now recreate renderTarget 
 		destroyRenderTarget();
 		createRenderTarget(width, height);
+
+		// recreate ssao too
+		ssao::cleanupSSAO();
+		ssao::createSSAO(width, height);
 
 		// before we set current render, we should use what current renderer already is to unallocate the buffers
 		switch (currentRenderer){
@@ -60,7 +65,7 @@ namespace sage {
 		cameraUBO.create(GL_DYNAMIC_DRAW, sizeof(uboCameraData));
 		cameraUBO.bind(0); // set binding to 0
 
-		/*
+		
 		VoxelAlbedos = new Texture2Darray();
 
 		std::vector<std::string> vxWorld = {
@@ -78,7 +83,7 @@ namespace sage {
 		VoxelAlbedos->argument.TEXTURE_MAX_FILTER = GL_NEAREST;
 
 		VoxelAlbedos->create(vxWorld, "albedo", 16, 16, 0);
-		*/
+		/**/
 	}
 
 	void Renderer::wipeBuffers(){
@@ -89,28 +94,28 @@ namespace sage {
 		setRenderer(renderers::none);
 		destroyRenderTarget(); // call this here temp
 
+		ssao::cleanupSSAO(); // this too
+
 		RenderQuad::Delete();
 
-		/*
+		
 		VoxelAlbedos->Delete();
 
 		delete VoxelAlbedos;
 		VoxelAlbedos = nullptr;
-		*/
+		/**/
 	}
 
 	void Renderer::handleResize(Camera& camera){
 
 		if (!mainWindow.wasWindowResized()) return;
 
+		mainWindow.getExtents(width, height);
+		glViewport(0, 0, width, height);
+		camera.SetViewportSize(width, height);
 
-		int w = 1; int h = 1;
-
-		mainWindow.getExtents(w, h);
-		glViewport(0, 0, w, h);
-		camera.SetViewportSize(w, h);
-
-		resizeRenderTarget(w, h);
+		resizeRenderTarget(width, height);
+		ssao::resize(width, height);
 
 		mainWindow.resetWindowResizedFlag();
 
@@ -135,6 +140,8 @@ namespace sage {
 		glDepthFunc(GL_LESS);
 		glEnable(GL_CULL_FACE);
 
+		//glDisable(GL_CULL_FACE);
+
 		//glDisable(GL_FRAMEBUFFER_SRGB);
 
 		glEnable(GL_FRAMEBUFFER_SRGB);
@@ -152,10 +159,11 @@ namespace sage {
 			break;
 		}
 
-		//chunkShader.Activate();
-		//chunkShader.setHandleui64ARB("vxALB", VoxelAlbedos->fetchTextureHandle());
-		//mainWorld.draw(chunkShader);
-		
+		chunkShader.Activate();
+		chunkShader.setHandleui64ARB("vxALB", VoxelAlbedos->fetchTextureHandle());
+		mainWorld.draw(chunkShader);
+
+		ssao::drawReconstructed(depthTexture);
 		
 		// end of main draw
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -179,6 +187,7 @@ namespace sage {
 
 		renderTargetShader.setTexture2D(0, renderTargetTexture);
 		renderTargetShader.setTexture2D(1, depthTexture);
+		renderTargetShader.setTexture2D(2, ssao::ssaoBlurColour);
 
 		RenderQuad::draw();
 
@@ -275,7 +284,7 @@ namespace sage {
 
 		forwardShader.LoadShader("Asset/Shader/demo.vert", "Asset/Shader/demo.frag");
 
-		//chunkShader.LoadShader("Asset/Shader/vxRaster.vert", "Asset/Shader/vxRaster.frag");
+		chunkShader.LoadShader("Asset/Shader/vxRaster.vert", "Asset/Shader/vxRaster.frag");
 	}
 
 	void Renderer::destroyForward(){
@@ -283,7 +292,7 @@ namespace sage {
 
 		forwardShader.Delete();
 
-		//chunkShader.Delete();
+		chunkShader.Delete();
 	}
 
 }

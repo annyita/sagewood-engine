@@ -61,13 +61,13 @@ void main(){
 
     vec3 final = (albedo) * gi;
 
-	FragColor.rgb = final;
+	//FragColor.rgb = final;
 
     // apply fog
-    //float depth = logisticDepth(gl_FragCoord.z, 0.1, 500.0, 0.2, 130);
-    //vec3 fog = (1.0f - depth) + vec3(depth * fogColour);
+    float depth = logisticDepth(gl_FragCoord.z, 0.1, 500.0, 0.2, 90);
+    vec3 fog = (1.0f - depth) + vec3(depth * fogColour);
 
-    //FragColor.rgb = mix(final, vec3(0.26f, 0.49f, 1.0f), depth) * fog;
+    FragColor.rgb = mix(final, vec3(0.26f, 0.49f, 1.0f), depth) * fog;
 
 
     //FragColor.rgb = vec3(shadow);

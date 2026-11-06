@@ -34,7 +34,7 @@ namespace sage {
 		Window mainWindow{ width, height, "Sagewood Engine" };
 		Camera camera{ width, height, glm::vec3(0.0)};
 		entityHandler scene{};
-		//vxWorld mainWorld{};
-		Renderer mainRenderer{ mainWindow, scene }; // , mainWorld 
+		vxWorld mainWorld{};
+		Renderer mainRenderer{ mainWindow, scene, mainWorld }; // , mainWorld 
 	};
 }
