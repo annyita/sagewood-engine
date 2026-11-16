@@ -50,7 +50,10 @@ namespace sage {
 
 			meshes[i]->bindMaterial(shader);
 
-			meshes[i]->draw(shader);
+			// i wanted to load isdoublesided from the model parser and have an override but i think its just cleaner
+			// for now to have a flag for all outside of this
+
+			meshes[i]->draw();
 		}
 	}
 	
@@ -126,6 +129,9 @@ namespace sage {
 
 		auto newMesh = std::make_unique<Mesh>(newBuilder);
 		newMesh->name = mesh->mName.C_Str();
+
+
+
 
 		return newMesh;
 	}
@@ -257,7 +263,7 @@ namespace sage {
 			Texture2D::texture2Dargument newArg;
 			newArg.hasMipmaps = false;
 			newArg.TEXTURE_MIN_FILTER = GL_NEAREST;
-			newArg.TEXTURE_MAX_FILTER = GL_NEAREST;
+			newArg.TEXTURE_MAG_FILTER = GL_NEAREST;
 
 			newTexture->argument = newArg;
 			newTexture->factor = secondaryFactor;
@@ -288,13 +294,24 @@ namespace sage {
 
 					// create the texture and attempt to load path
 					Texture2D* newTexture; newTexture = new Texture2D();
+
+					// feed args
+					Texture2D::texture2Dargument newArg;
+					newArg.hasMipmaps = true;
+					newArg.TEXTURE_MIN_FILTER = GL_LINEAR_MIPMAP_LINEAR;
+					newArg.TEXTURE_MAG_FILTER = GL_LINEAR;
+
+					newTexture->argument = newArg;
+
 					newTexture->create(path.c_str(), typeName.c_str(), slot);
 					//newTexture->create(glm::vec4(1.0, 0.0, 0.0, 1.0), typeName.c_str(), slot);
 
 					//path.c_str(), typeName.c_str(), slot
 
 					if (type == aiTextureType_EMISSIVE) {
-						mat->Get(AI_MATKEY_EMISSIVE_INTENSITY, newTexture->factor);
+						ai_real emissionFactor = 1.0f;
+						mat->Get(AI_MATKEY_EMISSIVE_INTENSITY, emissionFactor);
+						newTexture->factor = emissionFactor;
 					}
 
 
@@ -304,13 +321,21 @@ namespace sage {
 						switch (type) {
 						case aiTextureType_DIFFUSE_ROUGHNESS: { colourFloat = glm::vec4(1.0f, 1.0f, 0.0f, 0.0f); break; }
 						case aiTextureType_NORMALS: { colourFloat = glm::vec4(0.5f, 0.5f, 1.0f, 1.0f); break; }
-						case aiTextureType_EMISSIVE: { colourFloat = glm::vec4(0.0f, 0.0f, 0.0f, 1.0f); break; }
+						case aiTextureType_EMISSIVE:{ colourFloat = glm::vec4(0.0f, 0.0f, 0.0f, 1.0f); break;}
 						default: { colourFloat = glm::vec4(1.0f); break; }
 						}
 
 						// force the texture to recreate with colour
 						newTexture->Delete();
-						newTexture->factor = 0.0;
+
+						newArg.hasMipmaps = false;
+						newArg.TEXTURE_MIN_FILTER = GL_NEAREST;
+						newArg.TEXTURE_MAG_FILTER = GL_NEAREST;
+						newTexture->argument = newArg;
+
+						// should carry on the prior value
+						//newTexture->factor = nFactor;
+
 						newTexture->create(colourFloat, typeName.c_str(), slot);
 					}
 

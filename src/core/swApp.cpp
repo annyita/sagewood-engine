@@ -12,6 +12,10 @@
 
 #include <util/UUID.h>
 
+#include <render/ui/imgui/swImgui.h>
+#include <util/swShortcuts.h>
+
+
 namespace sage {
 
 	application::application() {
@@ -20,7 +24,7 @@ namespace sage {
 			return;
 		}
 
-		mainWindow.setWindowIcon("Asset/Texture/grassside.png");
+		mainWindow.setWindowIcon("Asset/Texture/missing.png");
 		mainWindow.setVSync(false);
 	}
 
@@ -34,33 +38,34 @@ namespace sage {
 
 		/**/
 
+		mainRenderer.createContext();
 		mainRenderer.createBuffers();
-		mainRenderer.setRenderer(Renderer::renderers::forward);
+		mainRenderer.setRenderer(Renderer::renderers::forward, width, height);
 
-		entityHandler::entity bistro;
-		bistro.render.renderid = modelManager::create("Asset/Model/erato/erato.obj");
-		bistro.render.renderType = entityHandler::type_model;
-		bistro.render.doRender = true;
-		bistro.transform.scale = glm::vec3(0.15);
-
-		scene.create(std::move(bistro)); // move reference instead of copying
-		scene.transform(0);
+		swImGui::createContext(mainWindow.getWindowPointer());
 
 		//mainWorld.generate(12345678910);
-	    mainWorld.setSeed(12345678910);
-		mainWorld.allocateChunks(4, 16, 16);
+	    mainWorld.setSeed(UUID::returnHandle());
+		mainWorld.allocateChunks(8, 16, 16);
 
 		float ac = 0.0f;
 
 		camera.far = 1000.0f;
 
+		mainRenderer.doCustomVPScaling = true;// custom vp scaling for imgui
+
 		GLFWwindow* windowPointer = mainWindow.getWindowPointer();
 
 		std::thread workerThread(&application::workerThreadRun, this, windowPointer);
 
+		//GLAD_GL_ARB_bindless_texture what if like on init we tested to see if like lets say
+		// these extentions where valid and if not loaded a fallback path
+
+		// gameloop
 		while (!mainWindow.shouldClose()){
 			glfwPollEvents();
 			Time::updateTimer(Time::mainTimer);
+
 			camera.physicsUpdate(glm::vec3(0.0, -9.81, 0.0), Time::mainTimer.deltatime);
 			camera.Inputs(windowPointer, Time::mainTimer.deltatime);
 			camera.inputsMouse(windowPointer);
@@ -72,50 +77,40 @@ namespace sage {
 			mainWorld.updateChunks(camera.position);
 			mainWorld.uploadChunkQueue();
 
-     		mainRenderer.draw(camera);
+			mainRenderer.updateGeneralUBO(Time::mainTimer.time, Time::mainTimer.priorTime, Time::mainTimer.deltatime, Time::mainTimer.frame);
+			mainRenderer.updateCameraUBO(camera);
+     		mainRenderer.draw();
+
+			swImGui::startFrame();
+
+			//swImGui::demo();
+			swImGui::drawViewportWindow(camera, mainRenderer);
+			swImGui::drawHierarchyWindow("Scene Hierarchy", scene);
+			swImGui::drawInspectorWindow("Scene Inspector", scene);
+			swImGui::statisticsWindow(Time::mainTimer.deltatime, Time::workerTimer.deltatime);
+			swImGui::endFrame();
 
 			glfwSwapBuffers(windowPointer);
 
- 			ac += Time::mainTimer.deltatime;
+			unsigned int nwidth = 1, nheight = 1;
+			swImGui::fetchViewportExtents(nwidth, nheight);
+			//mainWindow.getExtents(width, height);
 
-			if (ac > 1.0 / 10.0) {
-				ac = 0.0;
-
-				if (glfwGetKey(windowPointer, GLFW_KEY_1) == GLFW_PRESS && glfwGetKey(windowPointer, GLFW_KEY_F3) == GLFW_PRESS) {
-					mainRenderer.setRenderer(Renderer::renderers::none);
-				}
-
-
-				if (glfwGetKey(windowPointer, GLFW_KEY_2) == GLFW_PRESS && glfwGetKey(windowPointer, GLFW_KEY_F3) == GLFW_PRESS) {
-					mainRenderer.setRenderer(Renderer::renderers::forward);
-				}
-
-
-				if (glfwGetKey(windowPointer, GLFW_KEY_3) == GLFW_PRESS && glfwGetKey(windowPointer, GLFW_KEY_F3) == GLFW_PRESS) {
-					mainRenderer.setRenderer(Renderer::renderers::deferred);
-				}
-
-				if (glfwGetKey(windowPointer, GLFW_KEY_F) == GLFW_PRESS && glfwGetKey(windowPointer, GLFW_KEY_F3) == GLFW_PRESS) {
-					camera.dynamicComponent.simulated = !camera.dynamicComponent.simulated;
-					if (!camera.dynamicComponent.simulated) camera.dynamicComponent.velocity = glm::vec3(0.0);
-				}
-
-				if (glfwGetKey(windowPointer, GLFW_KEY_R) == GLFW_PRESS && glfwGetKey(windowPointer, GLFW_KEY_F3) == GLFW_PRESS) {
-					camera.position = glm::vec3(0.0);
-				}
-
-				//if (glfwGetKey(windowPointer, GLFW_KEY_Q) == GLFW_PRESS) {
-					//std::cout << "chunk index : " << mainWorld.findChunkWithPos(camera.position) << std::endl;
-				//}
-
-				
-			}
+			sageShortcuts::update(windowPointer, mainRenderer, camera, 10, Time::mainTimer.deltatime, nwidth, nheight);
 		}
 		// retreve thread
 		workerThread.join();
 		
 		// end
 		mainWorld.destroy();
+
+		swImGui::cleanContext();
+
+		// destroy resources and wipe renderer
+		mainRenderer.deleteContext();
+		mainRenderer.wipeBuffers();
+		//mainRenderer.setRenderer(Renderer::renderers::none, 1, 1);
+
 	}
 	
 	void application::workerThreadRun(GLFWwindow* window){
@@ -123,14 +118,15 @@ namespace sage {
 
 		while (!mainWindow.shouldClose()) {
 			Time::updateTimer(Time::workerTimer);
+
 			// for now i should try and generate a chunk on this thread, and then upload the mesh on the main thread, this should be a good test to see if it works
 			// i should do this by either having an array on indicies, or looping over all and checking a flag to see if they need to be uploaded
 
-			//mainWorld.regenerateChunks(mainWorld.getPlayerSnappedPos());
+			mainWorld.regenerateChunks(mainWorld.getPlayerSnappedPos());
 
 			//workerAccumulator += Time::workerTimer.deltatime;
 
-			//if (workerAccumulator > 1.0 / 5.0) {
+			//if (workerAccumulator > 1.0 / 30.0) {
 			//	workerAccumulator = 0.0f;
 
 			//	mainWorld.regenerateChunks(mainWorld.getPlayerSnappedPos());

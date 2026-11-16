@@ -12,15 +12,18 @@ out vec3 color;
 out vec2 texCoord;
 out vec4 fragPosLight;
 
-out vec3 Normal;
+out vec3 iNormal;
 out vec3 Tangent;
 out vec3 Bitangent;
 
-layout (std140, binding = 0) uniform camera {
+layout (std140, binding = 1) uniform camera {
     mat4 camMatrix;
     mat4 invProjection;
+    mat4 Projection;
 	mat4 invView;
+    mat4 view;
 	vec4 position;
+    vec4 orientation;
 } nCamera;
 
 //uniform mat4 camMatrix;
@@ -30,7 +33,7 @@ uniform mat3 normalMatrix;
 void main(){
     crntPos = vec3(model * vec4(aPos, 1.0f));
 
-    Normal = normalMatrix * aNormal;
+    iNormal = normalMatrix * aNormal;
     Tangent = normalMatrix * aTangent;
     Bitangent = normalMatrix * aBitangent;
 

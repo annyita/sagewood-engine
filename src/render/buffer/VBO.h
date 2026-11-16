@@ -1,7 +1,7 @@
 #pragma once
 
 #include<glm/glm.hpp>
-#include <glad/gl.h>
+#include <core/swGL.h>
 #include<vector>
 
 #define MAX_BONE_INFLUENCE 4
@@ -20,7 +20,7 @@ struct Vertex{
 class VBO
 {
 public:
-	GLuint ID;
+	GLuint ID = 0;
 	
 	void generateVBO(const void* data, size_t size);
 	void generateVBO(std::vector<Vertex>& vertices);

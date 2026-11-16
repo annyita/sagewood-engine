@@ -18,6 +18,7 @@ namespace sage {
 		glm::mat4 cameraMatrix = glm::mat4(1.0f);
 
 		glm::vec3 position = glm::vec3(0.0f);
+		glm::vec3 Orientation = glm::vec3(0.0f, 0.0f, -1.0f); // forward vector
 		float near = 0.1f;
 		float far = 500.0f;
 		float fov = 75.0f;
@@ -56,7 +57,6 @@ namespace sage {
 		float aspect = 0.0f;
 		glm::vec2 sensitivity = glm::vec2(100.0f);
 
-		glm::vec3 Orientation = glm::vec3(0.0f, 0.0f, -1.0f); // forward vector
 		glm::vec3 Up = glm::vec3(0.0f, 1.0f, 0.0f);
 		glm::vec3 Right = glm::vec3(0.0f, 0.0f, 0.0f);
 	};

@@ -17,5 +17,8 @@ void EBO::Unbind(){
 }
 
 void EBO::Delete(){
-	glDeleteBuffers(1, &ID);
+	if (ID != 0) {
+		glDeleteBuffers(1, &ID);
+		ID = 0;
+	}
 }

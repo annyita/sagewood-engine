@@ -30,11 +30,11 @@ namespace sage {
 			ssaoShader.Activate();
 			ssaoShader.setTexture2D(0, gDepthID);
 			ssaoShader.setTexture2D(1, noiseTextureID);
-			ssaoShader.setFloat2(2, noiseScale);
+			ssaoShader.setVec2(2, noiseScale);
 
 			// send the kernel to the shader (to be quite frank i hate this way of doing uniform arrays but whatever)
 			for (unsigned int i = 0; i < 64; i++){
-				ssaoShader.setFloat3(("samples[" + std::to_string(i) + "]").c_str(), ssaoKernels[i]);
+				ssaoShader.setVec3(("samples[" + std::to_string(i) + "]").c_str(), ssaoKernels[i]);
 			}
 
 			RenderQuad::draw();

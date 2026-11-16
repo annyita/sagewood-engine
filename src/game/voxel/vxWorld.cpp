@@ -28,7 +28,7 @@ namespace sage {
 
 		for (size_t i = 0; i < dCubic; i++) {
 			//chunk* newChunk = new chunk();
-			auto newChunk = std::make_unique<chunk>();
+			auto newChunk = std::make_unique<SubChunk>();
 			chunks.push_back(std::move(newChunk));
 		}
 	}
@@ -68,7 +68,7 @@ namespace sage {
 
 
 	void vxWorld::generateSeedMesh(int index, uint64_t seed){
-		chunks[index]->generateChunk(chunks[index]->data.chunkPosition, seed, chunks[index]->data.chunkArea, chunks[index]->data.chunkBounds);
+		chunks[index]->generateSubChunk(chunks[index]->data.chunkPosition, seed, chunks[index]->data.chunkArea, chunks[index]->data.chunkBounds);
 	}
 
 	void vxWorld::generateMesh(int index){
@@ -116,7 +116,9 @@ namespace sage {
 	int vxWorld::findChunkWithPos(glm::vec3 position){
 		for (size_t i = 0; i < chunks.size(); i++){
 			// if we did not hit
-			if (!Collision::AABBvsPoint(chunks[i]->data.chunkPosition, glm::vec3(chunks[i]->data.chunkArea / 2), position).isHit) continue;
+
+			float halfsize = static_cast<float>(chunks[i]->data.chunkArea) * 0.5;
+			if (!Collision::AABBvsPoint(chunks[i]->data.chunkPosition, glm::vec3(halfsize), position).isHit) continue;
 
 			return i;
 		}
@@ -137,6 +139,7 @@ namespace sage {
 			if (currentChunkInd < 0) return false; // invalid chunk, didnt hit anything
 
 			glm::ivec3 localIntRP = glm::ivec3(glm::floor(raypos) ) - chunks[currentChunkInd]->data.chunkPosition;
+
 
 			int currentblockInd = chunks[currentChunkInd]->getIndexFromChunkLocation(localIntRP.x, localIntRP.y, localIntRP.z, chunks[currentChunkInd]->data.chunkArea);
 
@@ -178,7 +181,7 @@ namespace sage {
 			//chunkMap.erase(chunks[i]->data.chunkPosition); // probably would hit another chunk in rare cases but thats fine for now
 		}
 
-		regenerateChunks(lastPlayerSnapedPos);
+		//regenerateChunks(lastPlayerSnapedPos);
 	}
 
 	void vxWorld::regenerateChunks(glm::vec3 playerChunkPos){
@@ -218,7 +221,7 @@ namespace sage {
 					if (chunks[x]->data.generated) continue;
 
 					chunks[x]->deleteChunkData();
-					chunks[x]->generateChunk(upPos, seed, chunkArea, chunkBounds);
+					chunks[x]->generateSubChunk(upPos, seed, chunkArea, chunkBounds);
 					chunks[x]->generateMesh();
 
 					//chunkMap.insert_or_assign(upPos, x);
@@ -231,7 +234,7 @@ namespace sage {
 					if (chunks[x]->data.generated) continue;
 
 					chunks[x]->deleteChunkData();
-					chunks[x]->generateChunk(downPos, seed, chunkArea, chunkBounds);
+					chunks[x]->generateSubChunk(downPos, seed, chunkArea, chunkBounds);
 					chunks[x]->generateMesh();
 
 					//chunkMap.insert_or_assign(downPos, x);
@@ -244,7 +247,7 @@ namespace sage {
 					if (chunks[x]->data.generated) continue;
 
 					chunks[x]->deleteChunkData();
-					chunks[x]->generateChunk(rightPos, seed, chunkArea, chunkBounds);
+					chunks[x]->generateSubChunk(rightPos, seed, chunkArea, chunkBounds);
 					chunks[x]->generateMesh();
 
 					//chunkMap.insert_or_assign(rightPos, x);
@@ -257,7 +260,7 @@ namespace sage {
 					if (chunks[x]->data.generated) continue;
 
 					chunks[x]->deleteChunkData();
-					chunks[x]->generateChunk(leftPos, seed, chunkArea, chunkBounds);
+					chunks[x]->generateSubChunk(leftPos, seed, chunkArea, chunkBounds);
 					chunks[x]->generateMesh();
 
 					//chunkMap.insert_or_assign(leftPos, x);
@@ -270,7 +273,7 @@ namespace sage {
 					if (chunks[x]->data.generated) continue;
 
 					chunks[x]->deleteChunkData();
-					chunks[x]->generateChunk(frontPos, seed, chunkArea, chunkBounds);
+					chunks[x]->generateSubChunk(frontPos, seed, chunkArea, chunkBounds);
 					chunks[x]->generateMesh();
 
 					//chunkMap.insert_or_assign(frontPos, x);
@@ -284,7 +287,7 @@ namespace sage {
 					if (chunks[x]->data.generated) continue;
 
 					chunks[x]->deleteChunkData();
-					chunks[x]->generateChunk(backPos, seed, chunkArea, chunkBounds);
+					chunks[x]->generateSubChunk(backPos, seed, chunkArea, chunkBounds);
 					chunks[x]->generateMesh();
 
 					//chunkMap.insert_or_assign(backPos, x);
@@ -299,7 +302,7 @@ namespace sage {
 		if (!anyAlreadyGenerated) {
 			chunks[0]->deleteChunkData();
 			//chunks[0]->deleteMeshDataOnly(); // the upload queue will clear it // deleteMesh(); // << this bit being split into two seperate functions, is causign a memory leak, come back later and fix
-			chunks[0]->generateChunk(playerChunkPos, seed, chunkArea, chunkBounds);
+			chunks[0]->generateSubChunk(playerChunkPos, seed, chunkArea, chunkBounds);
 			chunks[0]->generateMesh();
 
 			//chunkMap.insert_or_assign(playerChunkPos, 0);

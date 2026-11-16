@@ -12,15 +12,15 @@ namespace sage {
 	}
 
 	void entityHandler::remove(int index){
-		if (index <= 0 && index > static_cast<int>(entities.size()) || entities.empty()) return;
+		if (index < 0 || index > static_cast<int>(entities.size()) || entities.empty()) return;
 
 		modelManager::validateIndexID(entities[index].render.renderIndex, entities[index].render.renderid);
-		if (!modelManager::isIndexValid(entities[index].render.renderIndex)) {
-			std::cout << "(entityHandler::remove) out of bounds - ind: " << entities[index].render.renderIndex << std::endl;
-			return;
+		if (modelManager::isIndexValid(entities[index].render.renderIndex)) {
+			modelManager::remove(entities[index].render.renderIndex);
 		}
 
-		modelManager::remove(entities[index].render.renderIndex);
+		//	std::cout << "(entityHandler::remove) out of bounds - ind: " << entities[index].render.renderIndex << std::endl;
+		// return;
 
 		entities.erase(entities.begin() + index);	
 	}

@@ -1,7 +1,7 @@
 #pragma once
 
 #include<glm/glm.hpp>
-#include <glad/gl.h>
+#include <core/swGL.h>
 #include <GLFW/glfw3.h>
 
 namespace sage {

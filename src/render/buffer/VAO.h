@@ -1,11 +1,11 @@
 #pragma once
-#include <glad/gl.h>
+#include <core/swGL.h>
 #include"VBO.h"
 
 class VAO
 {
 public:
-	GLuint ID;
+	GLuint ID = 0;
 
 	void generateVAO();
 	void LinkAttribI(VBO& VBO, GLuint layout, GLuint numComponents, GLenum type, GLsizeiptr stride, void* offset);

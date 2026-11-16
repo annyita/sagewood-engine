@@ -4,8 +4,7 @@ void VAO::generateVAO(){
 	glGenVertexArrays(1, &ID);
 }
 
-void VAO::LinkAttribI(VBO& VBO, GLuint layout, GLuint numComponents, GLenum type, GLsizeiptr stride, void* offset)
-{
+void VAO::LinkAttribI(VBO& VBO, GLuint layout, GLuint numComponents, GLenum type, GLsizeiptr stride, void* offset){
 	VBO.Bind();
 	glVertexAttribIPointer(layout, numComponents, type, stride, offset);
 	glEnableVertexAttribArray(layout);
@@ -28,5 +27,8 @@ void VAO::Unbind(){
 }
 
 void VAO::Delete(){
-	glDeleteVertexArrays(1, &ID);
+	if (ID != 0) {
+		glDeleteVertexArrays(1, &ID);
+		ID = 0;
+	}
 }

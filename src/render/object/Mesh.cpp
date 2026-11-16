@@ -48,7 +48,8 @@ namespace sage {
         }
     }
 
-    void Mesh::draw(Shader& shader) {
+    //Shader& shader
+    void Mesh::draw() {
         //if (culled) { culled = false; return; }
 
         //shader.Activate();
@@ -77,7 +78,6 @@ namespace sage {
 
         nVBO.generateVBO(builder.vertices.data(), builder.vertices.size() * sizeof(Vertex));
         //nVBO.generateVBO(builder.vertices); exactly the same as the commented out line, i just did this because, the embeded vertex struct one kinda is bad for having different vertex structs
-        nEBO.generateEBO(builder.indices);
 
         const size_t stride = sizeof(Vertex);
 
@@ -92,6 +92,9 @@ namespace sage {
             VAO.LinkAttribI(nVBO, 6, 4, GL_INT, stride, (void*)offsetof(Vertex, m_BoneIDs));
             VAO.LinkAttrib(nVBO, 7, 4, GL_FLOAT, GL_FALSE, stride, (void*)offsetof(Vertex, m_Weights));
         }
+
+        nEBO.generateEBO(builder.indices);
+
         VAO.Unbind();
         nVBO.Unbind();
         nEBO.Unbind();

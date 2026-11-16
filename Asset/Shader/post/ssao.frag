@@ -7,19 +7,24 @@ layout(location = 2) uniform float noiseScale;
 
 in vec2 texCoord;
 
-layout (std140, binding = 0) uniform camera {
+layout (std140, binding = 1) uniform camera {
     mat4 camMatrix;
     mat4 invProjection;
+    mat4 projection;
 	mat4 invView;
+    mat4 view;
 	vec4 position;
+    vec4 orientation;
 } nCamera;
 
 uniform vec3 samples[64];
 
 // parameters
 int kernelSize = 64;
-float radius = 0.5;
+//float radius = 1.5; // def 0.5
+float radius = 1.0; // def 0.5
 float bias = 0.025;
+float power = 2.0;
 
 vec3 viewPosFromDepth(float depth, mat4 invProjMatrix) {
     float z = depth * 2.0 - 1.0;
@@ -78,7 +83,7 @@ void main(){
         samplePos = position + samplePos * radius;
 
         vec4 offset = vec4(samplePos, 1.0);
-        offset = inverse(nCamera.invProjection) * offset; // inverse expensive, please replace in a bit // view to clipspace 
+        offset = nCamera.projection * offset; // inverse expensive, please replace in a bit // view to clipspace 
         offset.xyz /= offset.w; // perspective divide
         offset.xyz = offset.xyz * 0.5 + 0.5; // transform into an NDC?
     
@@ -91,5 +96,5 @@ void main(){
 
     occlusion = 1.0 - (occlusion / kernelSize);
 
-    ssaoColour = occlusion;
+    ssaoColour = pow(occlusion, power);
 }

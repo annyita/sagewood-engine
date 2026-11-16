@@ -52,7 +52,7 @@ namespace sage {
 
 		// set parameters
 		glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, argument.TEXTURE_MIN_FILTER);
-		glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, argument.TEXTURE_MAX_FILTER);
+		glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, argument.TEXTURE_MAG_FILTER);
 		glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, argument.TEXTURE_WRAP_S);
 		glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, argument.TEXTURE_WRAP_T);
 

@@ -64,6 +64,15 @@
     <Filter Include="Source Files\render\pipeline">
       <UniqueIdentifier>{ab7b9a89-1d4b-4f47-a108-d6fb84700d08}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source Files\render\ui">
+      <UniqueIdentifier>{0ee17f9c-ea66-48e2-8a46-d9c05be31a29}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\render\ui\imgui">
+      <UniqueIdentifier>{274c0e21-7860-4710-a930-958a4822f967}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Asset\Shader\dbg">
+      <UniqueIdentifier>{fa1cf5aa-a3d8-4589-9945-0dc0221f47ab}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\core\main.cpp">
@@ -129,7 +138,7 @@
     <ClCompile Include="src\render\renderUtils\renderQuad.cpp">
       <Filter>Source Files\render\renderUtils</Filter>
     </ClCompile>
-    <ClCompile Include="src\game\voxel\chunk.cpp">
+    <ClCompile Include="src\game\voxel\subChunk.cpp">
       <Filter>Source Files\game\voxel</Filter>
     </ClCompile>
     <ClCompile Include="src\game\voxel\vxWorld.cpp">
@@ -146,6 +155,45 @@
     </ClCompile>
     <ClCompile Include="src\render\pipelines\ssao.cpp">
       <Filter>Source Files\render\pipeline</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\ui\imgui\swImgui.cpp">
+      <Filter>Source Files\render\ui\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Libraries\include\imgui\imgui_widgets.cpp">
+      <Filter>Resource Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Libraries\include\imgui\imgui.cpp">
+      <Filter>Resource Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Libraries\include\imgui\imgui_demo.cpp">
+      <Filter>Resource Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Libraries\include\imgui\imgui_draw.cpp">
+      <Filter>Resource Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Libraries\include\imgui\imgui_impl_glfw.cpp">
+      <Filter>Resource Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Libraries\include\imgui\imgui_impl_opengl3.cpp">
+      <Filter>Resource Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Libraries\include\imgui\imgui_tables.cpp">
+      <Filter>Resource Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\util\swShortcuts.cpp">
+      <Filter>Source Files\util</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\object\cubemap.cpp">
+      <Filter>Source Files\render\object</Filter>
+    </ClCompile>
+    <ClCompile Include="src\game\voxel\block.cpp">
+      <Filter>Source Files\game\voxel</Filter>
+    </ClCompile>
+    <ClCompile Include="src\game\voxel\chunk.cpp">
+      <Filter>Source Files\game\voxel</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\object\swCube.cpp">
+      <Filter>Source Files\render\object</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -209,7 +257,7 @@
     <ClInclude Include="src\render\renderUtils\RenderQuad.h">
       <Filter>Source Files\render\renderUtils</Filter>
     </ClInclude>
-    <ClInclude Include="src\game\voxel\chunk.h">
+    <ClInclude Include="src\game\voxel\subChunk.h">
       <Filter>Source Files\game\voxel</Filter>
     </ClInclude>
     <ClInclude Include="src\game\voxel\vxWorld.h">
@@ -233,6 +281,57 @@
     <ClInclude Include="src\util\swMath.h">
       <Filter>Source Files\util</Filter>
     </ClInclude>
+    <ClInclude Include="src\render\ui\imgui\swImgui.h">
+      <Filter>Source Files\render\ui\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Libraries\include\imgui\imconfig.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Libraries\include\imgui\imgui.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Libraries\include\imgui\imgui_impl_glfw.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Libraries\include\imgui\imgui_impl_opengl3.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Libraries\include\imgui\imgui_impl_opengl3_loader.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Libraries\include\imgui\imgui_internal.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Libraries\include\imgui\imstb_rectpack.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Libraries\include\imgui\imstb_textedit.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Libraries\include\imgui\imstb_truetype.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\renderUtils\renderEnums.h">
+      <Filter>Source Files\render\renderUtils</Filter>
+    </ClInclude>
+    <ClInclude Include="src\util\swShortcuts.h">
+      <Filter>Source Files\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\object\cubemap.h">
+      <Filter>Source Files\render\object</Filter>
+    </ClInclude>
+    <ClInclude Include="src\game\voxel\block.h">
+      <Filter>Source Files\game\voxel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\game\voxel\chunk.h">
+      <Filter>Source Files\game\voxel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\object\swCube.h">
+      <Filter>Source Files\render\object</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\renderUtils\debugCube.h">
+      <Filter>Source Files\render\renderUtils</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="Asset\Shader\demo.vert">
@@ -241,7 +340,7 @@
     <None Include="Asset\Shader\demo.frag">
       <Filter>Asset\Shader</Filter>
     </None>
-    <None Include="Asset\Shader\post\renderTarget.frag">
+    <None Include="Asset\Shader\post\postProcess.frag">
       <Filter>Asset\Shader\post</Filter>
     </None>
     <None Include="Asset\Shader\generic\renderquad.vert">
@@ -258,6 +357,15 @@
     </None>
     <None Include="Asset\Shader\post\ssaoBlur.frag">
       <Filter>Asset\Shader\post</Filter>
+    </None>
+    <None Include="Asset\Shader\post\renderTarget.frag">
+      <Filter>Asset\Shader\post</Filter>
+    </None>
+    <None Include="Asset\Shader\dbg\dbgcube.vert">
+      <Filter>Asset\Shader\dbg</Filter>
+    </None>
+    <None Include="Asset\Shader\dbg\dbgcube.frag">
+      <Filter>Asset\Shader\dbg</Filter>
     </None>
   </ItemGroup>
 </Project>

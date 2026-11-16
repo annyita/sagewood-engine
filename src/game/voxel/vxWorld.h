@@ -1,6 +1,7 @@
 #pragma once
 
 #include <vector>
+#include <game/voxel/subChunk.h>
 #include <game/voxel/chunk.h>
 #include <render/shader/Shader.h>
 
@@ -52,6 +53,9 @@ namespace sage {
 		void regenerateChunks(glm::vec3 playerChunkPos);
 		void uploadChunkQueue();
 
+		std::vector<std::unique_ptr<SubChunk>> chunks;
+		std::vector<std::unique_ptr<Chunk>> nchunks;
+
 	private:
 
 		int renderDistance = 4;
@@ -60,8 +64,6 @@ namespace sage {
 		float chunkRenderDistance = 0.0f;
 
 		uint64_t seed;
-
-		std::vector<std::unique_ptr<chunk>> chunks;
 
 		glm::vec3 lastPlayerSnapedPos = glm::vec3(0.0);
 

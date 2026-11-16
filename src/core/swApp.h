@@ -13,8 +13,7 @@
 
 namespace sage {
 
-	class application
-	{
+	class application{
 	public:
 
 		static constexpr int width = 1920;

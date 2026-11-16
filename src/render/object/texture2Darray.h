@@ -16,7 +16,7 @@ namespace sage {
 			bool flipVertical = false;
 			bool hasMipmaps = true;
 			GLenum TEXTURE_MIN_FILTER = GL_LINEAR_MIPMAP_LINEAR;
-			GLenum TEXTURE_MAX_FILTER = GL_LINEAR;
+			GLenum TEXTURE_MAG_FILTER = GL_LINEAR;
 			GLenum TEXTURE_WRAP_S = GL_REPEAT;
 			GLenum TEXTURE_WRAP_T = GL_REPEAT;
 			// best not to touch this one

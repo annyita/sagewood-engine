@@ -1,12 +1,11 @@
 #pragma once
-
-#include <glad/gl.h>
+#include <core/swGL.h>
 #include<vector>
 
 class EBO
 {
 public:
-	GLuint ID;
+	GLuint ID = 0;
 	//EBO(std::vector<GLuint>& indices);
 	void generateEBO(std::vector<GLuint>& indices);
 

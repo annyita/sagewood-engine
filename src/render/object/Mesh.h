@@ -1,5 +1,6 @@
 #pragma once
 
+#include <core/swGL.h>
 
 #include <render/shader/shader.h>
 
@@ -36,7 +37,7 @@ namespace sage {
 		Mesh& operator=(const Mesh&) = delete;
 
 		void bindMaterial(Shader& shader);
-		void draw(Shader& shader);
+		void draw();
 
 		std::string name = "empty";
 		bool culled = false; // reset on end of draw;

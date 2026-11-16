@@ -26,7 +26,8 @@ namespace sage {
 		};
 
 		struct rendering {
-			bool doRender = true;
+			bool doRender   = true;
+			bool doCullFace = true;
 			renderTypes renderType = type_null;
 
 			// ID
@@ -35,6 +36,7 @@ namespace sage {
 		};
 
 		struct entity {
+			std::string name = "NULL";
 			transformation transform;
 			rendering render;
 			uint64_t uuid = -1;
@@ -62,6 +64,9 @@ namespace sage {
 		void transform(int index);
 
 		void destroy();
+
+		int selectedEntity = 0;
+		int selectedType = type_null;
 
 	private:
 
