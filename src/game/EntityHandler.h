@@ -23,6 +23,7 @@ namespace sage {
 			glm::vec3 scale = glm::vec3(1.0f);
 
 			glm::mat4 matrix = glm::mat4(1.0f);
+			glm::mat4 lastMatrix = glm::mat4(1.0f);
 		};
 
 		struct rendering {
@@ -62,6 +63,7 @@ namespace sage {
 
 		void transform(glm::vec3 position, glm::vec3 rotation, glm::vec3 scale, int index);
 		void transform(int index);
+		void capturePriorTransforms();
 
 		void destroy();
 

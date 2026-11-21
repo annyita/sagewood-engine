@@ -73,6 +73,9 @@
     <Filter Include="Asset\Shader\dbg">
       <UniqueIdentifier>{fa1cf5aa-a3d8-4589-9945-0dc0221f47ab}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Asset\Shader\voxel">
+      <UniqueIdentifier>{4133c0c9-61b5-4ca4-87ba-5f4482ba091f}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\core\main.cpp">
@@ -153,9 +156,6 @@
     <ClCompile Include="src\render\object\texture2Darray.cpp">
       <Filter>Source Files\render\object</Filter>
     </ClCompile>
-    <ClCompile Include="src\render\pipelines\ssao.cpp">
-      <Filter>Source Files\render\pipeline</Filter>
-    </ClCompile>
     <ClCompile Include="src\render\ui\imgui\swImgui.cpp">
       <Filter>Source Files\render\ui\imgui</Filter>
     </ClCompile>
@@ -194,6 +194,9 @@
     </ClCompile>
     <ClCompile Include="src\render\object\swCube.cpp">
       <Filter>Source Files\render\object</Filter>
+    </ClCompile>
+    <ClCompile Include="src\game\voxel\vxGame.cpp">
+      <Filter>Source Files\game\voxel</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -332,12 +335,21 @@
     <ClInclude Include="src\render\renderUtils\debugCube.h">
       <Filter>Source Files\render\renderUtils</Filter>
     </ClInclude>
+    <ClInclude Include="src\game\voxel\vxGame.h">
+      <Filter>Source Files\game\voxel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\pipelines\gbuffer.h">
+      <Filter>Source Files\render\pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\pipelines\hbuffer.h">
+      <Filter>Source Files\render\pipeline</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Asset\Shader\demo.vert">
+    <None Include="Asset\Shader\forward.vert">
       <Filter>Asset\Shader</Filter>
     </None>
-    <None Include="Asset\Shader\demo.frag">
+    <None Include="Asset\Shader\forward.frag">
       <Filter>Asset\Shader</Filter>
     </None>
     <None Include="Asset\Shader\post\postProcess.frag">
@@ -345,12 +357,6 @@
     </None>
     <None Include="Asset\Shader\generic\renderquad.vert">
       <Filter>Asset\Shader\generic</Filter>
-    </None>
-    <None Include="Asset\Shader\vxRaster.vert">
-      <Filter>Asset\Shader</Filter>
-    </None>
-    <None Include="Asset\Shader\vxRaster.frag">
-      <Filter>Asset\Shader</Filter>
     </None>
     <None Include="Asset\Shader\post\ssao.frag">
       <Filter>Asset\Shader\post</Filter>
@@ -366,6 +372,36 @@
     </None>
     <None Include="Asset\Shader\dbg\dbgcube.frag">
       <Filter>Asset\Shader\dbg</Filter>
+    </None>
+    <None Include="Asset\Shader\voxel\vxForward.frag">
+      <Filter>Asset\Shader\voxel</Filter>
+    </None>
+    <None Include="Asset\Shader\voxel\vxForward.vert">
+      <Filter>Asset\Shader\voxel</Filter>
+    </None>
+    <None Include="Asset\Shader\voxel\vxDeffered.frag">
+      <Filter>Asset\Shader\voxel</Filter>
+    </None>
+    <None Include="Asset\Shader\voxel\vxDeffered.vert">
+      <Filter>Asset\Shader\voxel</Filter>
+    </None>
+    <None Include="Asset\Shader\post\composition.frag">
+      <Filter>Asset\Shader\post</Filter>
+    </None>
+    <None Include="Asset\Shader\post\historypass.frag">
+      <Filter>Asset\Shader\post</Filter>
+    </None>
+    <None Include="Asset\Shader\deffered.frag">
+      <Filter>Asset\Shader</Filter>
+    </None>
+    <None Include="Asset\Shader\deffered.vert">
+      <Filter>Asset\Shader</Filter>
+    </None>
+    <None Include="Asset\Shader\gbufferBackground.frag">
+      <Filter>Asset\Shader</Filter>
+    </None>
+    <None Include="Asset\Shader\gbufferBackground.vert">
+      <Filter>Asset\Shader</Filter>
     </None>
   </ItemGroup>
 </Project>

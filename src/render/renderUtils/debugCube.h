@@ -52,13 +52,13 @@ namespace sage {
 		}
 
 	private:
-		static std::vector<glm::mat4> draws;
-		static std::vector<glm::mat4> drawsWireframe;
+		inline static std::vector<glm::mat4> draws;
+		inline static std::vector<glm::mat4> drawsWireframe;
 
-		static Cube dbgCubeObj;
+		inline static Cube dbgCubeObj;
 	};
 
-	Cube dbgCube::dbgCubeObj;
-	std::vector<glm::mat4> dbgCube::draws;
-	std::vector<glm::mat4> dbgCube::drawsWireframe;
+	//Cube dbgCube::dbgCubeObj;
+	//std::vector<glm::mat4> dbgCube::draws;
+	//std::vector<glm::mat4> dbgCube::drawsWireframe;
 }

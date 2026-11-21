@@ -13,7 +13,7 @@
 
 #include <render/buffer/UBO.h>
 
-#include <game/voxel/vxWorld.h>
+#include <game/voxel/vxGame.h>
 
 #include <render/object/texture2Darray.h>
 
@@ -30,7 +30,7 @@ namespace sage {
 		deferred = 2
 		};
 
-		Renderer(Window& window, entityHandler& eh, vxWorld& world); // 
+		Renderer(Window& window, entityHandler& eh, vxGame& game); // 
 		~Renderer();
 
 		Renderer(const Renderer&) = delete;
@@ -65,7 +65,11 @@ namespace sage {
 	private:
 
 		void drawSceneForward();
-		void drawSceneGbuffer();
+		void drawSceneDeffered();
+		void drawEntites(Shader& shader);
+		void drawEntitesVelocity(Shader& shader);
+		void renderPostProcess(GLuint colour, GLuint depth);
+		void presentToRenderTarget(GLuint TID, glm::vec3 clearColour);
 
 		Window& mainWindow;
 		entityHandler& scene;
@@ -74,10 +78,8 @@ namespace sage {
 		Shader dbgCubeForward;
 
 		// vx
-		vxWorld& mainWorld;
+		vxGame& mainVxGame;
 		Shader chunkShader;
-		Texture2Darray* VoxelAlbedos;
-		Texture2Darray* VoxelNormals;
 
 		Cubemap* skybox;
 
@@ -95,12 +97,19 @@ namespace sage {
 
 		struct uboCameraData {
 			glm::mat4 camMatrix;
+			glm::mat4 prevCamMatrix;
 			glm::mat4 invProjection;
 			glm::mat4 projection;
+			glm::mat4 prevProjection;
+			glm::mat4 invPrevProjection;
 			glm::mat4 invView;
 			glm::mat4 view;
+			glm::mat4 prevView;
+			glm::mat4 invPrevView;
 			glm::vec4 position;
 			glm::vec4 orientation;
+			glm::vec2 scaledCurrentJitter;
+			glm::vec2 scaledPreviousJitter;
 		};
 
 		uboCameraData CameraData{};
@@ -124,11 +133,22 @@ namespace sage {
 		void resizePostProcessTarget(int width, int height);
 		void destroyPostProcessTarget();
 
-		// forward
+		GLuint compFBO;
+		GLuint compColour;
+		Shader compShader;
 
-		Shader forwardShader;
+		void createComposite(int width, int height);
+		void resizeComposite(int width, int height);
+		void destroyComposite();
+
+		Shader modelShader;
+		Shader gbufferBackgroundShader;
+		// forward
 
 		void createForward();
 		void destroyForward();
-	};
+
+		void createDeferred(int width, int height);
+		void destroyDeffered();
+};
 }

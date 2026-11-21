@@ -56,6 +56,24 @@ namespace sage {
 			meshes[i]->draw();
 		}
 	}
+
+	void Model::draw(Shader& shader, glm::mat4 global, glm::mat4 prevGlobal){
+		for (size_t i = 0; i < meshes.size(); i++) {
+			glm::mat4 modelMatrix = localTransformations[i].matrix * global;
+			glm::mat4 prevModelMatrix = localTransformations[i].matrix * prevGlobal;
+
+			shader.setMat4("model", modelMatrix);
+			shader.setMat4("prevModel", prevModelMatrix);
+			shader.setMat3("normalMatrix", glm::transpose(glm::inverse(glm::mat3(modelMatrix))));
+
+			meshes[i]->bindMaterial(shader);
+
+			// i wanted to load isdoublesided from the model parser and have an override but i think its just cleaner
+			// for now to have a flag for all outside of this
+
+			meshes[i]->draw();
+		}
+	}
 	
 	void Model::loadModel(){
 		Assimp::Importer import;

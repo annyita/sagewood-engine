@@ -5,6 +5,9 @@
 
 #include <util/swMath.h>
 
+#include <render/renderUtils/debugCube.h>
+#include <util/transform.h>
+
 namespace sage {
 
 	SubChunk::SubChunk() {
@@ -15,15 +18,18 @@ namespace sage {
 		data.blocks.clear();
 	}
 
-	void SubChunk::generateSubChunk(glm::ivec3 position, uint64_t seed, int chunkArea, int chunkBounds){
-		data.blocks.clear();
-		data.blocks.reserve(chunkArea * chunkArea * chunkArea);
-
+	void SubChunk::create(int chunkArea, int chunkBounds) {
 		data.chunkArea = chunkArea;
 		data.chunkBounds = chunkBounds;
-		data.chunkPosition = position;
+	}
 
-		int halfChunkArea = chunkArea / 2;
+	void SubChunk::generateChunk(glm::ivec3 position, uint64_t seed){
+		data.blocks.clear();
+		data.blocks.reserve(data.chunkArea * data.chunkArea * data.chunkArea);
+		data.chunkPosition = position;
+		data.seed;
+
+		int halfChunkArea = data.chunkArea / 2;
 
 		//float frequency = 0.05f;
 		float frequency = 0.1f;
@@ -33,13 +39,15 @@ namespace sage {
 		int caveLevel = -30;
 		int snowLevel = 60;
 
+		float blockScale = 1.0 / static_cast<float>(data.chunkArea / data.chunkBounds);
+
 		for (int x = -halfChunkArea; x < halfChunkArea; x++)
 			for (int y = -halfChunkArea; y < halfChunkArea; y++)
 				for (int z = -halfChunkArea; z < halfChunkArea; z++) {
 
-					float globalX = position.x + x;
-					float globalY = position.y + y;
-					float globalZ = position.z + z;
+					float globalX = position.x + x * blockScale;
+					float globalY = position.y + y * blockScale;
+					float globalZ = position.z + z * blockScale;
 
 					float snx = (globalX * surfaceFrequency);// +(float(seed) * 480.048f);
 					float snz = (globalZ * surfaceFrequency);// +(float(seed) * 125.234f);
@@ -138,7 +146,8 @@ namespace sage {
 			glm::ivec3 location = getLocationFromChunkIndex(i, data.chunkArea);
 
 			if (data.blocks[i].blockID == Block::shortgrass) {
-				insertCross(glm::vec3(location) + glm::vec3(0.5), getBlockMaterialID(Block::shortgrass, 0));
+				glm::vec2 offset = (glm::fract(swMath::hash23(glm::vec3(location) + static_cast<float>(data.seed))) - 0.5f) * 0.4f;
+				insertCross(glm::vec3(location) + glm::vec3(0.5 + offset.x, 0.5, 0.5 + offset.y), getBlockMaterialID(Block::shortgrass, 0));
 				continue;
 			}
 
@@ -304,8 +313,10 @@ namespace sage {
 	}
 
 	void SubChunk::draw(Shader& shader) {
-		if (vertices.empty() || indices.empty()) return;
 
+		//dbgCube::uploadDrawWireFrame(transform::trsToTransformMatrix(data.chunkPosition, glm::vec3(0.0), glm::vec3(data.chunkBounds)));
+
+		if (vertices.empty() || indices.empty()) return;
 
 		shader.setVec3(0, data.chunkPosition);
 

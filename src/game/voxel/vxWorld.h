@@ -33,13 +33,12 @@ namespace sage {
 		void wipeMeshes();
 		void wipeWorldData();
 
-		void generateSeedMesh(int index, uint64_t seed);
 		void generateMesh(int index);
 		void uploadMesh(int index);
 		void wipeMesh(int index);
 
-		void lightChunk(int chunkIndex, int steps);
-		void lightblock(int blockIndex, int chunkIndex, int steps);
+		//void lightChunk(int chunkIndex, int steps);
+		//void lightblock(int blockIndex, int chunkIndex, int steps);
 
 		void draw(Shader& shader);
 
@@ -48,13 +47,14 @@ namespace sage {
 
 		void updateChunks(glm::vec3 playerPosition);
 
+		//glm::vec2 getPlayerSnappedPos() const { return lastPlayerSnapedPos; }
 		glm::vec3 getPlayerSnappedPos() const { return lastPlayerSnapedPos; }
 
 		void regenerateChunks(glm::vec3 playerChunkPos);
 		void uploadChunkQueue();
 
-		std::vector<std::unique_ptr<SubChunk>> chunks;
-		std::vector<std::unique_ptr<Chunk>> nchunks;
+		std::vector<SubChunk> chunks;
+		//std::vector<Chunk> chunks;
 
 	private:
 
@@ -65,6 +65,7 @@ namespace sage {
 
 		uint64_t seed;
 
+		//glm::vec2 lastPlayerSnapedPos = glm::vec2(0.0);
 		glm::vec3 lastPlayerSnapedPos = glm::vec3(0.0);
 
 		// position, indice

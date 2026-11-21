@@ -33,6 +33,7 @@ namespace sage {
 		// checks if index at uuid is still valid, if not update index and return false
 		static bool validateIndexID(int& index, uint64_t uuid);
 		static void draw(Shader& shader, glm::mat4 global, int index);
+		static void draw(Shader& shader, glm::mat4 global, glm::mat4 prevGlobal, int index);
 
 		static uint64_t create(std::string path);
 

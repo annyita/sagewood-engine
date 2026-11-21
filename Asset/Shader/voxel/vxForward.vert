@@ -23,12 +23,19 @@ layout (std140, binding = 0) uniform general {
 
 layout (std140, binding = 1) uniform camera {
     mat4 camMatrix;
+    mat4 prevCamMatrix;
     mat4 invProjection;
-    mat4 Projection;
+    mat4 projection;
+    mat4 prevProjection;
+    mat4 invPrevProjection;
 	mat4 invView;
     mat4 view;
+    mat4 prevView;
+    mat4 invPrevView;
 	vec4 position;
     vec4 orientation;
+	vec2 scaledCurrentJitter;
+    vec2 scaledPreviousJitter;
 } nCamera;
 
 layout(location = 0) uniform vec3 chunkPosition;

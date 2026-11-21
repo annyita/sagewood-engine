@@ -27,6 +27,7 @@
     <ClCompile Include="src\game\voxel\block.cpp" />
     <ClCompile Include="src\game\voxel\chunk.cpp" />
     <ClCompile Include="src\game\voxel\subChunk.cpp" />
+    <ClCompile Include="src\game\voxel\vxGame.cpp" />
     <ClCompile Include="src\game\voxel\vxWorld.cpp" />
     <ClCompile Include="src\Libraries\include\imgui\imgui.cpp" />
     <ClCompile Include="src\Libraries\include\imgui\imgui_demo.cpp" />
@@ -48,7 +49,6 @@
     <ClCompile Include="src\render\object\swCube.cpp" />
     <ClCompile Include="src\render\object\texture2D.cpp" />
     <ClCompile Include="src\render\object\texture2Darray.cpp" />
-    <ClCompile Include="src\render\pipelines\ssao.cpp" />
     <ClCompile Include="src\render\renderer.cpp" />
     <ClCompile Include="src\render\renderUtils\renderQuad.cpp" />
     <ClCompile Include="src\render\Shader\Shader.cpp" />
@@ -69,6 +69,7 @@
     <ClInclude Include="src\game\voxel\block.h" />
     <ClInclude Include="src\game\voxel\chunk.h" />
     <ClInclude Include="src\game\voxel\subChunk.h" />
+    <ClInclude Include="src\game\voxel\vxGame.h" />
     <ClInclude Include="src\game\voxel\vxWorld.h" />
     <ClInclude Include="src\Libraries\include\imgui\imconfig.h" />
     <ClInclude Include="src\Libraries\include\imgui\imgui.h" />
@@ -92,6 +93,8 @@
     <ClInclude Include="src\render\object\swCube.h" />
     <ClInclude Include="src\render\object\texture2D.h" />
     <ClInclude Include="src\render\object\texture2Darray.h" />
+    <ClInclude Include="src\render\pipelines\gbuffer.h" />
+    <ClInclude Include="src\render\pipelines\hbuffer.h" />
     <ClInclude Include="src\render\pipelines\ssao.h" />
     <ClInclude Include="src\render\renderer.h" />
     <ClInclude Include="src\render\renderUtils\debugCube.h" />
@@ -110,15 +113,23 @@
   <ItemGroup>
     <None Include="Asset\Shader\dbg\dbgcube.frag" />
     <None Include="Asset\Shader\dbg\dbgcube.vert" />
-    <None Include="Asset\Shader\demo.frag" />
-    <None Include="Asset\Shader\demo.vert" />
+    <None Include="Asset\Shader\deffered.frag" />
+    <None Include="Asset\Shader\deffered.vert" />
+    <None Include="Asset\Shader\forward.frag" />
+    <None Include="Asset\Shader\forward.vert" />
+    <None Include="Asset\Shader\gbufferBackground.frag" />
+    <None Include="Asset\Shader\gbufferBackground.vert" />
     <None Include="Asset\Shader\generic\renderquad.vert" />
+    <None Include="Asset\Shader\post\composition.frag" />
+    <None Include="Asset\Shader\post\historypass.frag" />
     <None Include="Asset\Shader\post\postProcess.frag" />
     <None Include="Asset\Shader\post\renderTarget.frag" />
     <None Include="Asset\Shader\post\ssao.frag" />
     <None Include="Asset\Shader\post\ssaoBlur.frag" />
-    <None Include="Asset\Shader\vxRaster.frag" />
-    <None Include="Asset\Shader\vxRaster.vert" />
+    <None Include="Asset\Shader\voxel\vxDeffered.frag" />
+    <None Include="Asset\Shader\voxel\vxDeffered.vert" />
+    <None Include="Asset\Shader\voxel\vxForward.frag" />
+    <None Include="Asset\Shader\voxel\vxForward.vert" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>

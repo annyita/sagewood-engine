@@ -5,6 +5,8 @@
 #include <glm/gtx/rotate_vector.hpp>
 #include <glm/gtx/vector_angle.hpp>
 
+#include <util/swMath.h>
+
 namespace sage {
 
 	Camera::Camera(int width, int height, glm::vec3 position) {
@@ -23,19 +25,56 @@ namespace sage {
 	}
 
 	void Camera::updateMatrix(){
+        previousJitter = currentJitter;
+        scaledPreviousJitter = scaledCurrentJitter;
+        previousCM.cameraMatrix = standardCM.cameraMatrix; // set the previous
+        previousCM.view = standardCM.view;
+        previousCM.projection = standardCM.projection;
+
 		// Makes camera look in the right direction from the right position
-        view = glm::lookAt(position, position + Orientation, Up);
+        standardCM.view = glm::lookAt(position, position + Orientation, Up);
         Right = glm::normalize(glm::cross(Orientation, Up));
 
         aspect = static_cast<float>(width) / static_cast<float>(height);
 
-        projection = glm::perspective(glm::radians(fov), aspect, near, far);
+        standardCM.projection = glm::perspective(glm::radians(fov), aspect, near, far);
 
-        cameraMatrix = projection * view;
+        UnjitteredCM.projection = standardCM.projection;
+        UnjitteredCM.invProjection = glm::inverse(standardCM.projection);
+        UnjitteredCM.cameraMatrix = standardCM.projection * standardCM.view;
+
+        if (doJitter) swMath::haltonJitterProjectionMatrix(standardCM.projection, currentJitter, width, height);
+
+        standardCM.cameraMatrix = standardCM.projection * standardCM.view;
 	
         // inv matrices
-        invProjection = glm::inverse(projection);
-        invView = glm::inverse(view);
+        standardCM.invProjection = glm::inverse(standardCM.projection);
+        standardCM.invView = glm::inverse(standardCM.view);
+    }
+
+    const glm::vec2 HaltonJitters[8] = {
+        glm::vec2(0.0000f, -0.1666f),
+        glm::vec2(-0.2500f,  0.1666f),
+        glm::vec2(0.2500f, -0.3888f),
+        glm::vec2(-0.3750f, -0.0555f),
+        glm::vec2(0.1250f,  0.2777f),
+        glm::vec2(-0.1250f, -0.2777f),
+        glm::vec2(0.3750f,  0.0555f),
+        glm::vec2(-0.4375f,  0.3888f)
+    };
+
+    void Camera::updateHaltonJitter(float jitterFactor){
+        if (!doJitter) return;
+
+        jitterIndex += 1;
+        if (jitterIndex > 7) jitterIndex = 0;// index starts at 0
+
+        currentJitter = HaltonJitters[jitterIndex] * jitterFactor;
+
+        scaledCurrentJitter = glm::vec2(
+            (currentJitter.x * 2.0f) / (float)width,
+            (currentJitter.y * 2.0f) / (float)height
+        );
     }
 
 	void Camera::inputsMouse(GLFWwindow* window){

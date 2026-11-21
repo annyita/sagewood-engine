@@ -10,13 +10,28 @@ in vec2 texCoord;
 
 layout (std140, binding = 1) uniform camera {
     mat4 camMatrix;
+    mat4 prevCamMatrix;
     mat4 invProjection;
-    mat4 Projection;
+    mat4 projection;
+    mat4 prevProjection;
+    mat4 invPrevProjection;
 	mat4 invView;
     mat4 view;
+    mat4 prevView;
+    mat4 invPrevView;
 	vec4 position;
     vec4 orientation;
+	vec2 scaledCurrentJitter;
+    vec2 scaledPreviousJitter;
 } nCamera;
+
+// 0 = forward
+// 1 = deffered
+#define forward 0
+#define deffered 1
+
+#define renderer 0
+
 
 
 vec3 ACESFilm(vec3 x) {
@@ -92,21 +107,53 @@ vec3 saturate(vec3 colour, float saturation){
     return difference * saturation + luminance;
 }
 
+vec3 spawnSharpenedImage(sampler2D image, vec2 texCoord2, float weight) {
+    
+    float nSharpness = weight;
+    if (nSharpness <= 0.0) return texture(image, texCoord).rgb;
+
+    vec2 texelSize = 1.0 / textureSize(image, 0);
+    
+    float neighbor = nSharpness * -1.0;
+    float center = nSharpness * 4.0 + 1.0;
+    
+    return texture(image, texCoord + vec2(0, texelSize.y)).rgb * neighbor +
+    texture(image, texCoord + vec2(-texelSize.x, 0)).rgb * neighbor +
+    texture(image, texCoord).rgb * center +
+    texture(image, texCoord + vec2(texelSize.x, 0)).rgb * neighbor +
+    texture(image, texCoord + vec2(0, -texelSize.y)).rgb * neighbor;
+}
+
+
+
 void main(){
+    #if renderer == forward
     vec3 colour = texture(renderTargetTexture , texCoord).rgb;
+    #endif
+    #if renderer == deffered
+    vec3 colour = spawnSharpenedImage(renderTargetTexture , texCoord, 0.3).rgb;
+    #endif
+
     float depth = texture(depthTexture, texCoord).r;
     float ssao = texture(ssaoColour, texCoord).r;
 
     // apply fog
-    float lDepth = logisticDepth(depth, 0.1, 1000.0, 0.1, 200);
+    //float lDepth = logisticDepth(depth, 0.1, 1000.0, 0.1, 200);
 
-    vec2 uv = (texCoord - 0.5) * 2.0;
-    vec3 rd = rayDirfromCam(nCamera.invProjection, nCamera.invView, uv);
-    float blend = clamp(rd.y * 2.0, 0.0, 1.0);
+    //vec2 uv = (texCoord - 0.5) * 2.0;
+    //vec3 rd = rayDirfromCam(nCamera.invProjection, nCamera.invView, uv);
+    //float blend = clamp(rd.y * 2.0, 0.0, 1.0);
 
-    vec3 combined = mix(colour * ssao, fogColour, mix(lDepth, 0.0, blend));
-    //vec3 combined = colour * ssao;
+    //vec3 combined = mix(colour * ssao, fogColour, mix(lDepth, 0.0, blend));
+
+    #if renderer == forward
+    vec3 combined = colour * ssao; // ;//
     //vec3 combined = saturate(colour * ssao, 1.0);
+    #endif
+    #if renderer == deffered
+    vec3 combined = colour;
+    #endif
+
 
 
     vec3 aces = pow(ACESFilm(combined * 0.7), vec3(2.2)); // conversion to linear

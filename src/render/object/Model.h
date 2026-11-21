@@ -29,6 +29,7 @@ namespace sage {
 		Model& operator=(const Model&) = delete;
 
 		void draw(Shader& shader, glm::mat4 global);
+		void draw(Shader& shader, glm::mat4 global, glm::mat4 prevGlobal);
 
 		uint64_t modelUUID;
 

@@ -38,6 +38,10 @@ namespace sage {
 	void modelManager::draw(Shader& shader, glm::mat4 global, int index){
 		models[index].model->draw(shader, global);
 	}
+
+	void modelManager::draw(Shader& shader, glm::mat4 global, glm::mat4 prevGlobal, int index){
+		models[index].model->draw(shader, global, prevGlobal);
+	}
 	
 	
 	uint64_t modelManager::create(std::string path){

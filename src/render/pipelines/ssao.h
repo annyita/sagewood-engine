@@ -56,7 +56,6 @@ namespace sage {
 		// initialization, cleanup, and resize
 
 		static void createSSAO(int width, int height) {
-
 			ssaoWidth = width;
 			ssaoHeight = height;
 
@@ -118,6 +117,8 @@ namespace sage {
 
 			// unbind fbo
 			glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+			created = true;
 		}
 
 		static void cleanupSSAO() {
@@ -130,9 +131,13 @@ namespace sage {
 			ssaoShader.Delete();
 			ssaoBlurShader.Delete();
 			ssaoKernels.clear();
+
+			created = false;
 		}
 
 		static void resize(int width, int height) {
+			if (!created) return;
+
 			ssaoWidth = width;
 			ssaoHeight = height;
 
@@ -152,29 +157,31 @@ namespace sage {
 		}
 
 		// ssao colour // ill just expose this by making it public
-		static GLuint ssaoColour;
-		static GLuint ssaoBlurColour;
+		inline static GLuint ssaoColour = 0;
+		inline static GLuint ssaoBlurColour = 0;
 
 	private:
+
+		inline static bool created = false;
 
 		// ill add blur after
 
 		// ssao noise texture
-		static GLuint noiseTextureID;
+		inline static GLuint noiseTextureID = 0;
 
 		// FBOs & attachments
-		static GLuint ssaoFBO;
-		static GLuint ssaoblurFBO;
+		inline static GLuint ssaoFBO = 0;
+		inline static GLuint ssaoblurFBO = 0;
 
 		// Shaders
-		static Shader ssaoShader;
-		static Shader ssaoBlurShader;
+		inline static Shader ssaoShader;
+		inline static Shader ssaoBlurShader;
 
 		// kernel
-		static std::vector<glm::vec3> ssaoKernels;
-		static glm::vec2 noiseScale;
+		inline static std::vector<glm::vec3> ssaoKernels;
+		inline static glm::vec2 noiseScale{0.0, 0.0};
 
-		static int ssaoWidth, ssaoHeight;
+		inline static int ssaoWidth = 1, ssaoHeight = 1;
 
 		// generate SSAO kernel and noise
 		static void generateSSAOAssets(std::vector<glm::vec3>& kernels, std::vector<glm::vec3>& noise) {

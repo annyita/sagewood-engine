@@ -24,12 +24,19 @@ uniform samplerCube skybox;
 
 layout (std140, binding = 1) uniform camera {
     mat4 camMatrix;
+    mat4 prevCamMatrix;
     mat4 invProjection;
-    mat4 Projection;
+    mat4 projection;
+    mat4 prevProjection;
+    mat4 invPrevProjection;
 	mat4 invView;
     mat4 view;
+    mat4 prevView;
+    mat4 invPrevView;
 	vec4 position;
-	vec4 orientation;
+    vec4 orientation;
+	vec2 scaledCurrentJitter;
+    vec2 scaledPreviousJitter;
 } nCamera;
 
 void main(){
@@ -64,7 +71,8 @@ void main(){
 	vec3 reflectionDirection = reflect(viewDirection, normal);
 	vec3 specular = textureLod(skybox, reflectionDirection, lod).rgb * 0.1; //
 
-	vec3 final = albedo.rgb * gi + specular + texture(texture_emission, texCoord).rgb * emissionPowerFactor; // bugged to zero, needs fixing
+	//vec3 final = albedo.rgb * gi + specular + texture(texture_emission, texCoord).rgb * emissionPowerFactor; // bugged to zero, needs fixing
+	vec3 final = albedo.rgb;
 
 	FragColor = vec4(final, 1.0f);
 }

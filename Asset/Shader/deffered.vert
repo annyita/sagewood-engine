@@ -16,18 +16,29 @@ out vec3 iNormal;
 out vec3 Tangent;
 out vec3 Bitangent;
 
+out highp vec4 currentPos;
+out highp vec4 previousPos;
+
 layout (std140, binding = 1) uniform camera {
     mat4 camMatrix;
+    mat4 prevCamMatrix;
     mat4 invProjection;
-    mat4 Projection;
+    mat4 projection;
+    mat4 prevProjection;
+    mat4 invPrevProjection;
 	mat4 invView;
     mat4 view;
+    mat4 prevView;
+    mat4 invPrevView;
 	vec4 position;
     vec4 orientation;
+	vec2 scaledCurrentJitter;
+    vec2 scaledPreviousJitter;
 } nCamera;
 
 //uniform mat4 camMatrix;
 uniform mat4 model; // Final model matrix combining all transformations
+uniform mat4 prevModel;
 uniform mat3 normalMatrix;
 
 void main(){
@@ -41,6 +52,9 @@ void main(){
     //Normal = Norm;
     color = aColor;
     texCoord = aTex;
+
+    currentPos = nCamera.camMatrix * vec4(crntPos, 1.0f);
+    previousPos = nCamera.prevCamMatrix * vec4(vec3(prevModel * vec4(aPos, 1.0f)), 1.0f);
 
     gl_Position = nCamera.camMatrix * vec4(crntPos, 1.0f);
 }

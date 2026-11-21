@@ -6,11 +6,18 @@
 #include <glm/ext/matrix_float4x4.hpp>
 #include <glm/gtc/type_ptr.hpp>
 //#include <utils/timeUtil.h>
+#include <vector>
 
 
 namespace sage {
 
 	std::string get_file_contents(const char* filename);
+	bool setDefine(std::string& contents, std::string& name, std::string& value);
+
+	struct shaderDefineArgument {
+		std::string name;
+		std::string value;
+	};
 
 	class Shader {
 	public:
@@ -20,20 +27,38 @@ namespace sage {
 		Shader(const Shader&) = delete;
 		Shader& operator=(const Shader&) = delete;
 
-
-		GLuint ID;
 		bool takePath = true; // if true, tales file path, else takes actual shader code
-		bool isSpirv = false;
+
+		void LoadShader(const char* vertexFile, const char* fragmentFile,
+			std::vector<shaderDefineArgument> vertexPermutations, 
+			std::vector<shaderDefineArgument> fragmentPermutations
+		);
+
+		void LoadShaderGeom(const char* vertexFile, const char* fragmentFile, const char* geometryFile,
+			std::vector<shaderDefineArgument> vertexPermutations,
+			std::vector<shaderDefineArgument> fragmentPermutations,
+			std::vector<shaderDefineArgument> geometryPermutations
+		);
+
+		void LoadComputeShader(const char* computeFile, std::vector<shaderDefineArgument> computePermutations);
+
 		void LoadShader(const char* vertexFile, const char* fragmentFile);
 		void LoadShaderGeom(const char* vertexFile, const char* fragmentFile, const char* geometryFile);
 		void LoadComputeShader(const char* computeFile);
+
+		void LoadShaderSpirv(const char* vertexFile, const char* fragmentFile);
+		void LoadShaderGeomSpirv(const char* vertexFile, const char* fragmentFile, const char* geometryFile);
+		void LoadComputeShaderSpirv(const char* computeFile);
 
 		void Activate();
 		void ActivateCompute(int x, int y, int z);
 		void Delete();
 
+		GLuint getID() const { return ID; };
+
 	private:
-		void compileErrors(unsigned int shader, const char* type);
+		GLuint ID = 0;
+		void compileErrors(GLuint shader, const char* type);
 
 	public:
 		const void setInt(const char* uniform, int uniforIint) { glUniform1i(glGetUniformLocation(ID, uniform), uniforIint); }

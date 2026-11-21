@@ -26,6 +26,7 @@ namespace sage {
 			int chunkBounds = 16;
 			bool meshReady = false;
 			bool generated = false;
+			uint64_t seed = 0;
 			glm::ivec3 chunkPosition = glm::ivec3(0);
 		};
 		subChunkData data;
@@ -36,7 +37,9 @@ namespace sage {
 		//SubChunk(const SubChunk&) = delete;
 		//SubChunk& operator=(const SubChunk&) = delete;
 
-		void generateSubChunk(glm::ivec3 position, uint64_t seed, int chunkArea, int chunkBounds);
+		void create(int chunkArea, int chunkBounds);
+
+		void generateChunk(glm::ivec3 position, uint64_t seed);
 		void generateMesh();
 
 		// upload/remove to and from vbo

@@ -15,6 +15,8 @@
 #include <render/ui/imgui/swImgui.h>
 #include <util/swShortcuts.h>
 
+#define editorEnabled 1;
+
 
 namespace sage {
 
@@ -44,15 +46,23 @@ namespace sage {
 
 		swImGui::createContext(mainWindow.getWindowPointer());
 
-		//mainWorld.generate(12345678910);
-	    mainWorld.setSeed(UUID::returnHandle());
-		mainWorld.allocateChunks(8, 16, 16);
+		mainVxGame.createWorld(UUID::returnHandle());
 
 		float ac = 0.0f;
-
 		camera.far = 1000.0f;
+		//camera.doJitter = true;
 
+		#if editorEnabled == 1
 		mainRenderer.doCustomVPScaling = true;// custom vp scaling for imgui
+		#endif
+
+		entityHandler::entity erato;
+		erato.name = "erato";
+		erato.transform.scale = glm::vec3(0.05f);
+		erato.render.renderType = entityHandler::type_model;
+		erato.render.renderid = modelManager::create("Asset/Model/erato/erato.obj");
+		scene.create(std::move(erato));
+		scene.transform(scene.entities.size() - 1);
 
 		GLFWwindow* windowPointer = mainWindow.getWindowPointer();
 
@@ -71,15 +81,17 @@ namespace sage {
 			camera.inputsMouse(windowPointer);
 
 			mainRenderer.handleResize(camera);
-
+			camera.updateHaltonJitter(0.7);
 			camera.updateMatrix();
 
-			mainWorld.updateChunks(camera.position);
-			mainWorld.uploadChunkQueue();
+			mainVxGame.updateRender(camera.position);
+			mainVxGame.update(windowPointer, camera.position, camera.Orientation);
 
 			mainRenderer.updateGeneralUBO(Time::mainTimer.time, Time::mainTimer.priorTime, Time::mainTimer.deltatime, Time::mainTimer.frame);
 			mainRenderer.updateCameraUBO(camera);
      		mainRenderer.draw();
+
+			#if editorEnabled == 1
 
 			swImGui::startFrame();
 
@@ -90,19 +102,20 @@ namespace sage {
 			swImGui::statisticsWindow(Time::mainTimer.deltatime, Time::workerTimer.deltatime);
 			swImGui::endFrame();
 
-			glfwSwapBuffers(windowPointer);
-
 			unsigned int nwidth = 1, nheight = 1;
 			swImGui::fetchViewportExtents(nwidth, nheight);
-			//mainWindow.getExtents(width, height);
-
 			sageShortcuts::update(windowPointer, mainRenderer, camera, 10, Time::mainTimer.deltatime, nwidth, nheight);
+
+			#endif
+
+			glfwSwapBuffers(windowPointer);
+
+			
 		}
 		// retreve thread
 		workerThread.join();
 		
-		// end
-		mainWorld.destroy();
+		mainVxGame.destroyWorld();
 
 		swImGui::cleanContext();
 
@@ -114,24 +127,10 @@ namespace sage {
 	}
 	
 	void application::workerThreadRun(GLFWwindow* window){
-		float workerAccumulator = 0.0f;
-
 		while (!mainWindow.shouldClose()) {
 			Time::updateTimer(Time::workerTimer);
 
-			// for now i should try and generate a chunk on this thread, and then upload the mesh on the main thread, this should be a good test to see if it works
-			// i should do this by either having an array on indicies, or looping over all and checking a flag to see if they need to be uploaded
-
-			mainWorld.regenerateChunks(mainWorld.getPlayerSnappedPos());
-
-			//workerAccumulator += Time::workerTimer.deltatime;
-
-			//if (workerAccumulator > 1.0 / 30.0) {
-			//	workerAccumulator = 0.0f;
-
-			//	mainWorld.regenerateChunks(mainWorld.getPlayerSnappedPos());
-
-			//}
+			mainVxGame.updateWorker();
 
 		}
 	}

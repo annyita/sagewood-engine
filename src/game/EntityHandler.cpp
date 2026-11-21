@@ -41,6 +41,12 @@ namespace sage {
 		);
 	}
 
+	void entityHandler::capturePriorTransforms(){
+		for (auto& ent : entities){
+			ent.transform.lastMatrix = ent.transform.matrix;
+		}
+	}
+
 	void entityHandler::destroy(){
 		entityHandler::entities.clear();
 	}

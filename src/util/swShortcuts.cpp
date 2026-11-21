@@ -17,11 +17,13 @@ namespace sage {
 
 			if (glfwGetKey(window, GLFW_KEY_2) == GLFW_PRESS && glfwGetKey(window, GLFW_KEY_F3) == GLFW_PRESS) {
 				mainRenderer.setRenderer(Renderer::renderers::forward, width, height);
+				mainCamera.doJitter = false;
 			}
 
 
 			if (glfwGetKey(window, GLFW_KEY_3) == GLFW_PRESS && glfwGetKey(window, GLFW_KEY_F3) == GLFW_PRESS) {
 				mainRenderer.setRenderer(Renderer::renderers::deferred, width, height);
+				mainCamera.doJitter = true;
 			}
 
 			if (glfwGetKey(window, GLFW_KEY_F) == GLFW_PRESS && glfwGetKey(window, GLFW_KEY_F3) == GLFW_PRESS) {

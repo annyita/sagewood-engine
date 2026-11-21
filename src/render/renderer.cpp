@@ -3,12 +3,14 @@
 #include <render/renderUtils/RenderQuad.h>
 #include <util/UUID.h> // temp
 #include <render/pipelines/ssao.h>
+#include <render/pipelines/gbuffer.h>
+#include <render/pipelines/hbuffer.h>
 #include <render/renderUtils/debugCube.h>
 #include <util/transform.h>
 
 namespace sage {
 	//  
-	Renderer::Renderer(Window& window, entityHandler& eh, vxWorld& world) : mainWindow{ window }, scene{ eh }, mainWorld(world) {
+	Renderer::Renderer(Window& window, entityHandler& eh, vxGame& game) : mainWindow{ window }, scene{ eh }, mainVxGame(game) {
 		// pretty sure inits too soon compared to glfw, glad and stuff so dont put opengl specific stuff in here
 	}
 
@@ -20,6 +22,9 @@ namespace sage {
 		//mainWindow.getExtents(width, height);
 
 		// change these two later
+
+		destroyComposite();
+		createComposite(width, height);
 
 		// just for now recreate PostProcessTarget 
 		destroyPostProcessTarget();
@@ -39,7 +44,7 @@ namespace sage {
 			destroyForward();
 			break;
 		case sage::Renderer::deferred:
-			
+			destroyDeffered();
 			break;
 		default:
 			break;
@@ -55,7 +60,7 @@ namespace sage {
 			createForward();
 			break;
 		case sage::Renderer::deferred:
-			
+			createDeferred(width, height);
 			break;
 		default:
 			break;
@@ -82,44 +87,7 @@ namespace sage {
 		cameraUBO.create(GL_DYNAMIC_DRAW, sizeof(uboCameraData));
 		cameraUBO.bind(1); // set binding to 1
 
-		
-		VoxelAlbedos = new Texture2Darray();
-
-		std::vector<std::string> vxAlb = {
-			"Asset/Texture/albedo/missing.png",
-			"Asset/Texture/albedo/dirt.png",
-			"Asset/Texture/albedo/grassside3.png",
-			"Asset/Texture/albedo/grasstop.png",
-			"Asset/Texture/albedo/stone.png",
-			"Asset/Texture/albedo/snow.png",
-			"Asset/Texture/albedo/shortgrass.png"
-		};
-
-		VoxelAlbedos->argument.hasMipmaps = true;
-		VoxelAlbedos->argument.flipVertical = true;
-		VoxelAlbedos->argument.TEXTURE_MIN_FILTER = GL_NEAREST_MIPMAP_NEAREST;
-		VoxelAlbedos->argument.TEXTURE_MAG_FILTER = GL_NEAREST;
-
-		VoxelAlbedos->create(vxAlb, "albedo", 16, 16, 0);
-
-		VoxelNormals = new Texture2Darray();
-
-		std::vector<std::string> vxNrm = {
-			"Asset/Texture/normal/missingnrm.png",
-			"Asset/Texture/normal/dirtnrm.png",
-			"Asset/Texture/normal/grasssidenrm.png",
-			"Asset/Texture/normal/grasstopnrm.png",
-			"Asset/Texture/normal/stonenrm.png",
-			"Asset/Texture/normal/snownrm.png",
-			"Asset/Texture/normal/shortgrassnrm.png"
-		};
-
-		VoxelNormals->argument.hasMipmaps = true;
-		VoxelNormals->argument.flipVertical = true;
-		VoxelNormals->argument.TEXTURE_MIN_FILTER = GL_NEAREST_MIPMAP_NEAREST;
-		VoxelNormals->argument.TEXTURE_MAG_FILTER = GL_NEAREST;
-
-		VoxelNormals->create(vxNrm, "normal", 16, 16, 0);
+		mainVxGame.createRenderResources();
 		/**/
 
 		skybox = new Cubemap();
@@ -133,23 +101,15 @@ namespace sage {
 
 		// will force to deallocate everything
 		setRenderer(renderers::none, 1, 1);
+		destroyComposite();
 		destroyPostProcessTarget(); // call this here temp
+
+		mainVxGame.destroyRenderResources();
 
 		ssao::cleanupSSAO(); // this too
 
 		RenderQuad::Delete();
 		dbgCube::Delete();
-
-		VoxelAlbedos->Delete();
-
-		delete VoxelAlbedos;
-		VoxelAlbedos = nullptr;
-
-		VoxelNormals->Delete();
-
-		delete VoxelNormals;
-		VoxelNormals = nullptr;
-		/**/
 
 		skybox->Delete();
 
@@ -173,8 +133,11 @@ namespace sage {
 		glViewport(0, 0, width, height);
 		camera.SetViewportSize(width, height);
 
+		resizeComposite(width, height);
 		resizePostProcessTarget(width, height);
 		ssao::resize(width, height);
+		gbuffer::resize(width, height);
+		hbuffer::resize(width, height);
 	}
 
 	void Renderer::updateGeneralUBO(float time, float priorTime, float deltatime, int frame){
@@ -187,39 +150,41 @@ namespace sage {
 
 	void Renderer::updateCameraUBO(Camera& camera){
 		// prep ubos
-		CameraData.camMatrix = camera.cameraMatrix;
-		CameraData.invProjection = camera.invProjection;
-		CameraData.projection = camera.projection;
-		CameraData.invView = camera.invView;
-		CameraData.view = camera.view;
+		CameraData.camMatrix = camera.standardCM.cameraMatrix;
+		CameraData.prevCamMatrix = camera.previousCM.cameraMatrix;
+		CameraData.invProjection = camera.standardCM.invProjection;
+		CameraData.projection = camera.standardCM.projection;
+		CameraData.prevProjection = camera.previousCM.projection;
+		CameraData.invPrevProjection = camera.previousCM.invProjection;
+		CameraData.invView = camera.standardCM.invView;
+		CameraData.view = camera.standardCM.view;
+		CameraData.prevView = camera.previousCM.view;
+		CameraData.invPrevView = camera.previousCM.invView;
 		CameraData.position = glm::vec4(camera.position, 1.0);
 		CameraData.orientation = glm::vec4(camera.Orientation, 1.0);
-
+		CameraData.scaledCurrentJitter = camera.scaledCurrentJitter;
+		CameraData.scaledPreviousJitter = camera.scaledPreviousJitter;
 		// update buffers
 		cameraUBO.update(&CameraData, sizeof(uboCameraData));
 	}
 
 	void Renderer::draw(){
-		// here for now
-		int chunkIndex = -2; int blockIndex = -2;
-		// to be safe 0.5 stepsize with 10 steps making 5.0 range
-		mainWorld.traceVXscene(CameraData.position, CameraData.orientation, 1.0, 5, chunkIndex, blockIndex);
-		if (chunkIndex >= 0 && blockIndex >= 0) {
-			glm::vec3 ncpositon = glm::vec3(mainWorld.chunks[chunkIndex]->getLocationFromChunkIndex(blockIndex, mainWorld.chunks[chunkIndex]->data.chunkArea) + mainWorld.chunks[chunkIndex]->data.chunkPosition) + glm::vec3(0.5f);
-			dbgCube::uploadDrawWireFrame(transform::trsToTransformMatrix(ncpositon, glm::vec3(0.0), glm::vec3(1.05)));
 
-			if (glfwGetMouseButton(mainWindow.getWindowPointer(), GLFW_MOUSE_BUTTON_1) == GLFW_PRESS) {
-				mainWorld.chunks[chunkIndex]->data.blocks[blockIndex].blockID = Block::air;
-				mainWorld.chunks[chunkIndex]->deleteMesh();
-				mainWorld.chunks[chunkIndex]->generateMesh();
-				mainWorld.chunks[chunkIndex]->uploadMesh();
-				//mainWorld.chunks[chunkIndex]->data.generated = false;
-			}
-			if (glfwGetMouseButton(mainWindow.getWindowPointer(), GLFW_MOUSE_BUTTON_2) == GLFW_PRESS) {
-			}
+		switch (currentRenderer){
+		case sage::Renderer::none: break;
+		case sage::Renderer::forward:  drawSceneForward();  break;
+		case sage::Renderer::deferred: drawSceneDeffered(); break;
+		default: break;
 		}
-		//dbgCube::uploadDrawWireFrame(glm::mat4(1.0));
 
+		// post process
+		presentToRenderTarget(postProcessTexture, glm::vec3(0.471f, 0.655f, 1.0f) * 0.5f);
+
+		// for velocity buffer typically
+		scene.capturePriorTransforms();
+	}
+
+	void Renderer::drawSceneForward(){
 		// clear post process target
 		glBindFramebuffer(GL_FRAMEBUFFER, forwardFBO);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
@@ -227,26 +192,13 @@ namespace sage {
 		glEnable(GL_DEPTH_TEST);
 		glDepthFunc(GL_LESS);
 		glEnable(GL_CULL_FACE);
-
-		//glDisable(GL_CULL_FACE);
-
-		//glDisable(GL_FRAMEBUFFER_SRGB);
-
 		glEnable(GL_FRAMEBUFFER_SRGB);
-		/**/
 
-		switch (currentRenderer){
-		case sage::Renderer::none:
-			break;
-		case sage::Renderer::forward:
-			drawSceneForward();
-			break;
-		case sage::Renderer::deferred:
-			
-			break;
-		default:
-			break;
-		}
+		//return;
+		modelShader.Activate();
+		modelShader.setHandleui64ARB("skybox", skybox->fetchTextureHandle());
+
+		drawEntites(modelShader);
 
 		// this little chunk and dbgcube draw is gonna needed to be moved to forward or have the shader switch out
 
@@ -255,27 +207,138 @@ namespace sage {
 		glEnable(GL_CULL_FACE);
 
 		chunkShader.Activate();
-		chunkShader.setHandleui64ARB("vxALB", VoxelAlbedos->fetchTextureHandle());
-		chunkShader.setHandleui64ARB("vxNRM", VoxelNormals->fetchTextureHandle());
 		chunkShader.setHandleui64ARB("skybox", skybox->fetchTextureHandle());
-		mainWorld.draw(chunkShader);
+		mainVxGame.drawForward(chunkShader);
 
-		// temporary dbg with identy matrix
-		//dbgCube::uploadDrawWireFrame(glm::mat4(1.0));
-
+		// might be nice if we capture these in an fbo and place in pp
 		dbgCubeForward.Activate();
-
 		dbgCube::draw(dbgCubeForward);
 		glDisable(GL_CULL_FACE);
 		dbgCube::drawWireframe(dbgCubeForward, 2.5);
 		glEnable(GL_CULL_FACE);
 
+		// post process start
 		ssao::drawReconstructed(dwDepthTexture);
+		// present
+		renderPostProcess(fwColourTexture, dwDepthTexture);
+	}
 
-		//
-		////////////////////////////////
-		// post process
-		
+	void Renderer::drawSceneDeffered(){
+		// clear post process target
+		glBindFramebuffer(GL_FRAMEBUFFER, gbuffer::gFBO);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+
+		// finally, either the background quad or skybox
+		glDepthFunc(GL_LEQUAL);
+
+		gbufferBackgroundShader.Activate();
+		RenderQuad::draw();
+
+		//glDepthFunc(GL_LESS);
+
+		glEnable(GL_DEPTH_TEST);
+		glDepthFunc(GL_LESS);
+		glEnable(GL_CULL_FACE);
+		glEnable(GL_FRAMEBUFFER_SRGB);
+
+		// draws
+		modelShader.Activate();
+		modelShader.setHandleui64ARB("skybox", skybox->fetchTextureHandle());
+
+		drawEntitesVelocity(modelShader);
+
+		glEnable(GL_DEPTH_TEST);
+		glDepthFunc(GL_LESS);
+		glEnable(GL_CULL_FACE);
+
+
+		chunkShader.Activate();
+		chunkShader.setHandleui64ARB("skybox", skybox->fetchTextureHandle());
+		mainVxGame.drawForward(chunkShader);
+
+		// post process start
+		ssao::drawReconstructed(gbuffer::gDepth);
+
+		// comp
+
+		// should be some kind of composite pass first
+		glBindFramebuffer(GL_FRAMEBUFFER, compFBO);
+		//compColour
+		compShader.Activate();
+		compShader.setTexture2D(0, gbuffer::gAlbedo);
+		compShader.setTexture2D(1, gbuffer::gDepth);
+		compShader.setTexture2D(2, ssao::ssaoBlurColour);
+		compShader.setTexture2D(3, hbuffer::hColour);
+		compShader.setTexture2D(4, gbuffer::gVelocity);
+
+		RenderQuad::draw();
+
+		hbuffer::captureHistory(compColour);
+
+		// comp
+
+		// present
+		renderPostProcess(compColour, gbuffer::gDepth);
+
+	}
+
+	void Renderer::drawEntites(Shader& shader){
+		for (auto& ent : scene.entities) {
+
+			if (!ent.render.doRender) continue;
+
+			switch (ent.render.renderType) {
+			case entityHandler::type_model:
+
+				if (ent.render.doCullFace) glEnable(GL_CULL_FACE);
+				else                       glDisable(GL_CULL_FACE);
+
+				// validate index < probably do these outside of the draw function on dirty to save on performance
+				modelManager::validateIndexID(ent.render.renderIndex, ent.render.renderid);
+				//if (!modelManager::isIndexValid(ent.render.renderIndex)) {
+				//	std::cout << "out of bounds - ind: " << ent.render.renderIndex << std::endl;
+				//	continue;
+				//}
+
+				modelManager::draw(shader, ent.transform.matrix, ent.render.renderIndex);
+
+				break;
+			default:
+				break;
+			}
+		}
+	}
+
+	void Renderer::drawEntitesVelocity(Shader& shader){
+		for (auto& ent : scene.entities) {
+
+			if (!ent.render.doRender) continue;
+
+			switch (ent.render.renderType) {
+			case entityHandler::type_model:
+
+				if (ent.render.doCullFace) glEnable(GL_CULL_FACE);
+				else                       glDisable(GL_CULL_FACE);
+
+				// validate index < probably do these outside of the draw function on dirty to save on performance
+				modelManager::validateIndexID(ent.render.renderIndex, ent.render.renderid);
+				//if (!modelManager::isIndexValid(ent.render.renderIndex)) {
+				//	std::cout << "out of bounds - ind: " << ent.render.renderIndex << std::endl;
+				//	continue;
+				//}
+
+				modelManager::draw(shader, ent.transform.matrix, ent.transform.lastMatrix, ent.render.renderIndex);
+
+				break;
+			default:
+				break;
+			}
+		}
+	}
+
+	void Renderer::renderPostProcess(GLuint colour, GLuint depth){
+
+		// true post process 
 		glBindFramebuffer(GL_FRAMEBUFFER, postProcessFBO);
 		glClear(GL_COLOR_BUFFER_BIT);
 
@@ -287,66 +350,27 @@ namespace sage {
 
 		postProcessShader.Activate();
 
-		postProcessShader.setTexture2D(0, fwColourTexture);
-		postProcessShader.setTexture2D(1, dwDepthTexture);
+		postProcessShader.setTexture2D(0, colour);
+		postProcessShader.setTexture2D(1, depth);
 		postProcessShader.setTexture2D(2, ssao::ssaoBlurColour);
 
 		RenderQuad::draw();
+	}
 
-		// post process
-		////////////////////////////////////
-		// back buffer draw
+	void Renderer::presentToRenderTarget(GLuint TID, glm::vec3 clearColour){
+		// back buffer draw / present
 
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
 		// clear backbuffer
-		glm::vec3 sky = glm::vec3(0.471f, 0.655f, 1.0f) * 0.5f;
-		glClearColor(sky.x, sky.y, sky.z, 1.0f); // 0.26f, 0.49f, 1.0f, 1.0f
+		glClearColor(clearColour.x, clearColour.y, clearColour.z, 1.0f); // 0.26f, 0.49f, 1.0f, 1.0f
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 		// needs to bind the postproccess colour
 		renderTargetShader.Activate();
-		renderTargetShader.setTexture2D(0, postProcessTexture);
+		renderTargetShader.setTexture2D(0, TID);
 
 		RenderQuad::draw();
-
-		// back buffer draw
-		//////////////////////////////////////
-	}
-
-	void Renderer::drawSceneForward(){
-		//return;
-		forwardShader.Activate();
-		forwardShader.setHandleui64ARB("skybox", skybox->fetchTextureHandle());
-
-		for (auto& ent : scene.entities) {
-			
-			if (!ent.render.doRender) continue;
-
-			switch (ent.render.renderType){
-				case entityHandler::type_model:
-
-					if (ent.render.doCullFace) glEnable(GL_CULL_FACE);
-					else                       glDisable(GL_CULL_FACE);
-
-					// validate index < probably do these outside of the draw function on dirty to save on performance
-					modelManager::validateIndexID(ent.render.renderIndex, ent.render.renderid);
-					//if (!modelManager::isIndexValid(ent.render.renderIndex)) {
-					//	std::cout << "out of bounds - ind: " << ent.render.renderIndex << std::endl;
-					//	continue;
-					//}
-
-					modelManager::draw(forwardShader, ent.transform.matrix, ent.render.renderIndex);
-
-				break;
-			default:
-				break;
-			}
-		}
-	}
-
-	void Renderer::drawSceneGbuffer(){
-	
 	}
 
 	void Renderer::createPostProcessTarget(int width, int height){
@@ -380,7 +404,7 @@ namespace sage {
 
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
-		postProcessShader.LoadShader("Asset/Shader/generic/renderquad.vert", "Asset/Shader/post/postProcess.frag");
+		//postProcessShader.LoadShader("Asset/Shader/generic/renderquad.vert", "Asset/Shader/post/postProcess.frag");
 
 		////////////////////////////////
 
@@ -430,7 +454,7 @@ namespace sage {
 		glDeleteTextures(1, &fwColourTexture);
 		glDeleteTextures(1, &dwDepthTexture);
 		//glDeleteRenderbuffers(1, &postProcessRBO);
-		postProcessShader.Delete();
+		//postProcessShader.Delete();
 
 		//////////////////////////////////
 
@@ -439,25 +463,98 @@ namespace sage {
 		renderTargetShader.Delete();
 	}
 
-	void Renderer::createForward(){
 
+	void Renderer::createComposite(int width, int height) {
+		glGenFramebuffers(1, &compFBO);
+		glBindFramebuffer(GL_FRAMEBUFFER, compFBO);
+		// GEN TEX and bind tex to fbo
+		glGenTextures(1, &compColour);
+		glBindTexture(GL_TEXTURE_2D, compColour);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB16F, width, height, 0, GL_RGB, GL_FLOAT, NULL);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, compColour, 0);
+
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	}
+
+	void Renderer::resizeComposite(int width, int height) {
+		glBindTexture(GL_TEXTURE_2D, compColour);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB16F, width, height, 0, GL_RGB, GL_FLOAT, NULL);
+	}
+
+	void Renderer::destroyComposite() {
+		glDeleteFramebuffers(1, &compFBO);
+		glDeleteTextures(1, &compColour);
+
+		compFBO = 0;
+		compColour = 0;
+	}
+
+
+	void Renderer::createForward(){
 		std::cout << "Forward pipeline initialization" << std::endl;
 
-		forwardShader.LoadShader("Asset/Shader/demo.vert", "Asset/Shader/demo.frag");
+		modelShader.LoadShader("Asset/Shader/forward.vert", "Asset/Shader/forward.frag");
 
-		chunkShader.LoadShader("Asset/Shader/vxRaster.vert", "Asset/Shader/vxRaster.frag");
+		chunkShader.LoadShader("Asset/Shader/voxel/vxForward.vert", "Asset/Shader/voxel/vxForward.frag");
 
 		dbgCubeForward.LoadShader("Asset/Shader/dbg/dbgcube.vert", "Asset/Shader/dbg/dbgcube.frag");
+
+
+		std::vector<shaderDefineArgument> vertexPermutations;
+		std::vector<shaderDefineArgument> fragmentPermutations = { { "renderer", "0" } };
+
+		postProcessShader.LoadShader("Asset/Shader/generic/renderquad.vert", "Asset/Shader/post/postProcess.frag", vertexPermutations, fragmentPermutations);
 	}
 
 	void Renderer::destroyForward(){
 		std::cout << "Forward pipeline deinitialization" << std::endl;
 
-		forwardShader.Delete();
+		modelShader.Delete();
 
 		chunkShader.Delete();
 
 		dbgCubeForward.Delete();
+
+		postProcessShader.Delete();
+	}
+
+	void Renderer::createDeferred(int width, int height){
+		std::cout << "Deferred pipeline initialization" << std::endl;
+		
+		gbufferBackgroundShader.LoadShader("Asset/Shader/gbufferBackground.vert", "Asset/Shader/gbufferBackground.frag");
+
+		modelShader.LoadShader("Asset/Shader/deffered.vert", "Asset/Shader/deffered.frag");
+
+		chunkShader.LoadShader("Asset/Shader/voxel/vxDeffered.vert", "Asset/Shader/voxel/vxDeffered.frag");
+		compShader.LoadShader("Asset/Shader/generic/renderquad.vert", "Asset/Shader/post/composition.frag");
+
+		std::vector<shaderDefineArgument> vertexPermutations;
+		std::vector<shaderDefineArgument> fragmentPermutations = { { "renderer", "1" } };
+
+		postProcessShader.LoadShader("Asset/Shader/generic/renderquad.vert", "Asset/Shader/post/postProcess.frag", vertexPermutations, fragmentPermutations);
+
+		gbuffer::create(width, height);
+		hbuffer::create(width, height);
+	}
+
+	void Renderer::destroyDeffered(){
+		std::cout << "Deferred pipeline deinitialization" << std::endl;
+
+		gbufferBackgroundShader.Delete();
+
+		modelShader.Delete();
+
+		chunkShader.Delete();
+		compShader.Delete();
+
+		postProcessShader.Delete();
+
+		gbuffer::Delete();
+		hbuffer::Delete();
 	}
 
 }

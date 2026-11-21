@@ -93,5 +93,20 @@ namespace sage {
 			return glm::fract((p4.x + p4.y) * (p4.z + p4.w));
 		}
 
+		static glm::vec2 hash23(glm::vec3 p3){
+			p3 = glm::fract(p3 * glm::vec3(.1031, .1030, .0973));
+			p3 += glm::dot(p3, glm::vec3(p3.y, p3.z, p3.x) + glm::vec3(33.33));
+			return glm::fract((glm::vec2(p3.x) + glm::vec2(p3.y, p3.z)) * glm::vec2(p3.z, p3.y));
+		}
+
+		static void haltonJitterProjectionMatrix(glm::mat4 &matrix, glm::vec2 jitter, int height, int width) {
+			float nJitterX = (jitter.x * 2.0f) / static_cast<float>(width);
+			float nJitterY = (jitter.y * 2.0f) / static_cast<float>(height);
+
+			matrix[2][0] += nJitterX;
+			matrix[2][1] += nJitterY;
+
+			//return matrix;
+		}
 	};
 }
