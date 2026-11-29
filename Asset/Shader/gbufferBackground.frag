@@ -4,7 +4,7 @@
 //layout(location = 1) out vec3 gNormal;
 //layout(location = 2) out vec3 gPosition;
 //layout(location = 3) out vec3 gSpecular;
-//layout(location = 4) out vec3 gEmission;
+layout(location = 4) out vec3 gEmission;
 layout(location = 5) out vec4 gVelocity;
 
 in highp vec4 currentPos;
@@ -36,5 +36,5 @@ void main(){
 	highp vec2 velocity = (currentNDC + nCamera.scaledCurrentJitter) - (previousNDC + nCamera.scaledPreviousJitter);
 
 	gVelocity = vec4(velocity * 0.5, 1.0, 1.0);// * 900.0; // velocity + alpha
-
+    gEmission = vec3(0.0f);
 }

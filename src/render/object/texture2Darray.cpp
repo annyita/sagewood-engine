@@ -77,4 +77,19 @@ namespace sage {
 			ID = 0;
 		}
 	}
+
+	void Texture2Darray::Bind(){
+		glActiveTexture(GL_TEXTURE0 + slot);
+		glBindTexture(GL_TEXTURE_2D_ARRAY, ID);
+	}
+
+	void Texture2Darray::Bind(GLuint slot){
+		glActiveTexture(GL_TEXTURE0 + slot);
+		glBindTexture(GL_TEXTURE_2D_ARRAY, ID);
+	}
+
+	void Texture2Darray::Unbind(){
+		glBindTexture(GL_TEXTURE_2D_ARRAY, 0);
+	}
+
 }

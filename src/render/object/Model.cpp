@@ -10,7 +10,7 @@
 
 #include <cstdlib>
 
-#define debugPrint 1;
+#define debugPrint 1
 
 namespace sage {
 	Model::Model(const char* file){
@@ -43,7 +43,7 @@ namespace sage {
 	}
 	void Model::draw(Shader& shader, glm::mat4 global){
 		for (size_t i = 0; i < meshes.size(); i++){
-			glm::mat4 modelMatrix = localTransformations[i].matrix * global;
+			glm::mat4 modelMatrix = global * localTransformations[i].matrix;
 
 			shader.setMat4("model", modelMatrix);
 			shader.setMat3("normalMatrix", glm::transpose(glm::inverse(glm::mat3(modelMatrix))));
@@ -59,8 +59,8 @@ namespace sage {
 
 	void Model::draw(Shader& shader, glm::mat4 global, glm::mat4 prevGlobal){
 		for (size_t i = 0; i < meshes.size(); i++) {
-			glm::mat4 modelMatrix = localTransformations[i].matrix * global;
-			glm::mat4 prevModelMatrix = localTransformations[i].matrix * prevGlobal;
+			glm::mat4 modelMatrix = global * localTransformations[i].matrix;
+			glm::mat4 prevModelMatrix = prevGlobal * localTransformations[i].matrix;
 
 			shader.setMat4("model", modelMatrix);
 			shader.setMat4("prevModel", prevModelMatrix);

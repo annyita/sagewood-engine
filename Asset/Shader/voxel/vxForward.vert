@@ -19,6 +19,8 @@ layout (std140, binding = 0) uniform general {
 	float priorTime;
 	float deltatime; 
 	int frame; 
+    uvec2 blueNoiseHandle; // uint64_t
+    uvec2 bayerMatrixHandle; // uint64_t
 } generalData;
 
 layout (std140, binding = 1) uniform camera {

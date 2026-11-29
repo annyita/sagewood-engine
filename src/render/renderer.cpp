@@ -8,9 +8,15 @@
 #include <render/renderUtils/debugCube.h>
 #include <util/transform.h>
 
+#include <render/pipelines/swrt/voxel/voxelize.h>
+#include <util/imageWrite.h>
+
+#include <render/pipelines/swrt/voxel/vxgi.h>
+
 namespace sage {
 	//  
-	Renderer::Renderer(Window& window, entityHandler& eh, vxGame& game) : mainWindow{ window }, scene{ eh }, mainVxGame(game) {
+	//Renderer::Renderer(Window& window, entityHandler& eh, vxGame& game) : mainWindow{ window }, scene{ eh }, mainVxGame(game) {
+	Renderer::Renderer(Window& window, entityHandler& eh) : mainWindow{ window }, scene{ eh } {
 		// pretty sure inits too soon compared to glfw, glad and stuff so dont put opengl specific stuff in here
 	}
 
@@ -71,9 +77,16 @@ namespace sage {
 	// empty for now, intended for imgui but maybe its better to seperate imgui from the renderer
 
 	void Renderer::createContext(){
+		bluenoise = new Texture2D();
+		bluenoise->create("Asset/Texture/LDR_RGBA_0.png", "noise", 0);
+		generalData.blueNoiseHandle = bluenoise->fetchTextureHandle();
 	}
 
 	void Renderer::deleteContext(){
+		bluenoise->Delete();
+		delete bluenoise;
+		bluenoise = nullptr;
+		generalData.blueNoiseHandle = 0;
 	}
 
 	void Renderer::createBuffers(){
@@ -87,11 +100,18 @@ namespace sage {
 		cameraUBO.create(GL_DYNAMIC_DRAW, sizeof(uboCameraData));
 		cameraUBO.bind(1); // set binding to 1
 
-		mainVxGame.createRenderResources();
+		swLights::create(0);
+
+		//mainVxGame.createRenderResources();
 		/**/
 
-		skybox = new Cubemap();
+		skybox = new Cubemap(); // Asset/Cubemap/clearsky/ subway /bistro
 		skybox->create("Asset/Cubemap/clearsky/", "Skybox.json", "skybox", 0);
+
+		//vxVolume = new Texture3D();
+		//vxVolume->argument.TEXTURE_MIN_FILTER = GL_NEAREST_MIPMAP_NEAREST;
+		//vxVolume->argument.TEXTURE_MAG_FILTER = GL_NEAREST;
+		//vxVolume->createImage(512, 512, 512, "voxel", 0, GL_RGBA8);
 	}
 
 	void Renderer::wipeBuffers(){
@@ -99,12 +119,14 @@ namespace sage {
 		generalUBO.Delete();
 		cameraUBO.Delete();
 
+		swLights::destroy();
+
 		// will force to deallocate everything
 		setRenderer(renderers::none, 1, 1);
 		destroyComposite();
 		destroyPostProcessTarget(); // call this here temp
 
-		mainVxGame.destroyRenderResources();
+		//mainVxGame.destroyRenderResources();
 
 		ssao::cleanupSSAO(); // this too
 
@@ -115,6 +137,9 @@ namespace sage {
 
 		delete skybox;
 		skybox = nullptr;
+
+		//delete vxVolume;
+		//vxVolume = nullptr;
 	}
 
 	bool Renderer::handleResize(Camera& camera){
@@ -130,6 +155,9 @@ namespace sage {
 	}
 
 	void Renderer::resize(Camera& camera, int width, int height){
+		this->width = width;
+		this->height = height;
+
 		glViewport(0, 0, width, height);
 		camera.SetViewportSize(width, height);
 
@@ -138,6 +166,8 @@ namespace sage {
 		ssao::resize(width, height);
 		gbuffer::resize(width, height);
 		hbuffer::resize(width, height);
+		resizeDefferedLightingPass(width, height);
+
 	}
 
 	void Renderer::updateGeneralUBO(float time, float priorTime, float deltatime, int frame){
@@ -166,6 +196,8 @@ namespace sage {
 		CameraData.scaledPreviousJitter = camera.scaledPreviousJitter;
 		// update buffers
 		cameraUBO.update(&CameraData, sizeof(uboCameraData));
+
+		vxgi::updateClips(camera.position);
 	}
 
 	void Renderer::draw(){
@@ -185,6 +217,9 @@ namespace sage {
 	}
 
 	void Renderer::drawSceneForward(){
+		// dbg remove later please
+		//dbgCube::uploadDrawWireFrame(transform::trsToTransformMatrix(glm::vec3(0.0), glm::vec3(0.0), glm::vec3(5.0)));
+
 		// clear post process target
 		glBindFramebuffer(GL_FRAMEBUFFER, forwardFBO);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
@@ -206,9 +241,9 @@ namespace sage {
 		glDepthFunc(GL_LESS);
 		glEnable(GL_CULL_FACE);
 
-		chunkShader.Activate();
-		chunkShader.setHandleui64ARB("skybox", skybox->fetchTextureHandle());
-		mainVxGame.drawForward(chunkShader);
+		//chunkShader.Activate();
+		//chunkShader.setHandleui64ARB("skybox", skybox->fetchTextureHandle());
+		//mainVxGame.drawForward(chunkShader);
 
 		// might be nice if we capture these in an fbo and place in pp
 		dbgCubeForward.Activate();
@@ -224,6 +259,22 @@ namespace sage {
 	}
 
 	void Renderer::drawSceneDeffered(){
+		drawEntitiesVoxelize(0, 0);
+		drawEntitiesVoxelize(1, 0);
+		drawEntitiesVoxelize(2, 0);
+		drawEntitiesVoxelize(3, 0);
+
+		voxelize::endCapture(width, height);
+
+		generateVolumeMips(0, 4);
+		generateVolumeMips(1, 4);
+		generateVolumeMips(2, 4);
+		generateVolumeMips(3, 4);
+
+		//FlouraImageWrite::writeImage3DToDiskPNG(vxID, vxVolume->width, vxVolume->height, vxVolume->depth, "Asset/Texture/VOXELVOLUME.png", GL_RGBA, GL_UNSIGNED_BYTE, 4);
+
+		//dbgCube::uploadDrawWireFrame(transform::trsToTransformMatrix(glm::vec3(0.0), glm::vec3(0.0), glm::vec3(20.0)));
+
 		// clear post process target
 		glBindFramebuffer(GL_FRAMEBUFFER, gbuffer::gFBO);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
@@ -243,8 +294,6 @@ namespace sage {
 
 		// draws
 		modelShader.Activate();
-		modelShader.setHandleui64ARB("skybox", skybox->fetchTextureHandle());
-
 		drawEntitesVelocity(modelShader);
 
 		glEnable(GL_DEPTH_TEST);
@@ -252,12 +301,22 @@ namespace sage {
 		glEnable(GL_CULL_FACE);
 
 
-		chunkShader.Activate();
-		chunkShader.setHandleui64ARB("skybox", skybox->fetchTextureHandle());
-		mainVxGame.drawForward(chunkShader);
+		//chunkShader.Activate();
+		//chunkShader.setHandleui64ARB("skybox", skybox->fetchTextureHandle());
+		//mainVxGame.drawForward(chunkShader);
 
 		// post process start
 		ssao::drawReconstructed(gbuffer::gDepth);
+
+		drawDefferedLightingPass(
+			gbuffer::gAlbedo,
+			gbuffer::gNormal,
+			gbuffer::gDepth,
+			gbuffer::gPosition,
+			gbuffer::gSpecular,
+			gbuffer::gEmission,
+			ssao::ssaoBlurColour
+		);
 
 		// comp
 
@@ -265,11 +324,11 @@ namespace sage {
 		glBindFramebuffer(GL_FRAMEBUFFER, compFBO);
 		//compColour
 		compShader.Activate();
-		compShader.setTexture2D(0, gbuffer::gAlbedo);
+		compShader.setTexture2D(0, deferredLightingColour); // gbuffer::gAlbedo
 		compShader.setTexture2D(1, gbuffer::gDepth);
-		compShader.setTexture2D(2, ssao::ssaoBlurColour);
-		compShader.setTexture2D(3, hbuffer::hColour);
-		compShader.setTexture2D(4, gbuffer::gVelocity);
+		//compShader.setTexture2D(2, ssao::ssaoBlurColour);
+		compShader.setTexture2D(2, hbuffer::hColour);
+		compShader.setTexture2D(3, gbuffer::gVelocity);
 
 		RenderQuad::draw();
 
@@ -336,6 +395,53 @@ namespace sage {
 		}
 	}
 
+	// so a good idea would to be have model extents and test if touching the voxelized volume before drawing
+	void Renderer::drawEntitiesVoxelize(int cascadeIndex, int msaaSamples){
+		// setup capture
+
+		glm::vec3 vxPos = glm::vec3(vxgi::positionScale[cascadeIndex]);
+		glm::vec3 vxScale(glm::vec3(vxgi::positionScale[cascadeIndex].w));
+
+		GLuint vxAlbID = vxgi::albedoVolume[cascadeIndex]->fetchID();
+		
+		voxelize::clearVolume(vxAlbID, GL_RGBA, GL_FLOAT);
+		
+		voxelize::beginCapture(vxgi::albedoVolume[cascadeIndex]->width, vxgi::albedoVolume[cascadeIndex]->depth, msaaSamples);
+		voxelize::activateModelShader(
+			vxPos, vxScale,
+			voxelize::computeVolumeOrthoMatrixX(vxPos, vxScale),
+			voxelize::computeVolumeOrthoMatrixY(vxPos, vxScale),
+			voxelize::computeVolumeOrthoMatrixZ(vxPos, vxScale)
+		);
+
+		// draw models
+		/**/
+		for (auto& ent : scene.entities) {
+
+			if (!ent.render.doRender) continue;
+
+			switch (ent.render.renderType) {
+			case entityHandler::type_model:
+
+				if (ent.render.doCullFace) glEnable(GL_CULL_FACE);
+				else                       glDisable(GL_CULL_FACE);
+
+				// validate index < probably do these outside of the draw function on dirty to save on performance
+				modelManager::validateIndexID(ent.render.renderIndex, ent.render.renderid);
+				//if (!modelManager::isIndexValid(ent.render.renderIndex)) {
+				//	std::cout << "out of bounds - ind: " << ent.render.renderIndex << std::endl;
+				//	continue;
+				//}
+				voxelize::capture(*modelManager::models[ent.render.renderIndex].model, ent.transform.matrix, vxAlbID);
+
+				break;
+			default:
+				break;
+			}
+		}
+		glMemoryBarrier(GL_TEXTURE_FETCH_BARRIER_BIT | GL_SHADER_IMAGE_ACCESS_BARRIER_BIT | GL_TEXTURE_UPDATE_BARRIER_BIT);
+	}
+
 	void Renderer::renderPostProcess(GLuint colour, GLuint depth){
 
 		// true post process 
@@ -371,6 +477,12 @@ namespace sage {
 		renderTargetShader.setTexture2D(0, TID);
 
 		RenderQuad::draw();
+	}
+
+	void Renderer::generateVolumeMips(int cascadeIndex, int mipcount){
+		GLuint vxAlbID = vxgi::albedoVolume[cascadeIndex]->fetchID();
+
+		voxelize::mipVolume(mipcount, vxgi::albedoVolume[cascadeIndex]->width,   vxgi::albedoVolume[cascadeIndex]->height,   vxgi::albedoVolume[cascadeIndex]->depth, vxAlbID);
 	}
 
 	void Renderer::createPostProcessTarget(int width, int height){
@@ -493,13 +605,12 @@ namespace sage {
 		compColour = 0;
 	}
 
-
 	void Renderer::createForward(){
 		std::cout << "Forward pipeline initialization" << std::endl;
 
 		modelShader.LoadShader("Asset/Shader/forward.vert", "Asset/Shader/forward.frag");
 
-		chunkShader.LoadShader("Asset/Shader/voxel/vxForward.vert", "Asset/Shader/voxel/vxForward.frag");
+		//chunkShader.LoadShader("Asset/Shader/voxel/vxForward.vert", "Asset/Shader/voxel/vxForward.frag");
 
 		dbgCubeForward.LoadShader("Asset/Shader/dbg/dbgcube.vert", "Asset/Shader/dbg/dbgcube.frag");
 
@@ -515,7 +626,7 @@ namespace sage {
 
 		modelShader.Delete();
 
-		chunkShader.Delete();
+		//chunkShader.Delete();
 
 		dbgCubeForward.Delete();
 
@@ -529,7 +640,7 @@ namespace sage {
 
 		modelShader.LoadShader("Asset/Shader/deffered.vert", "Asset/Shader/deffered.frag");
 
-		chunkShader.LoadShader("Asset/Shader/voxel/vxDeffered.vert", "Asset/Shader/voxel/vxDeffered.frag");
+		//chunkShader.LoadShader("Asset/Shader/voxel/vxDeffered.vert", "Asset/Shader/voxel/vxDeffered.frag");
 		compShader.LoadShader("Asset/Shader/generic/renderquad.vert", "Asset/Shader/post/composition.frag");
 
 		std::vector<shaderDefineArgument> vertexPermutations;
@@ -539,6 +650,12 @@ namespace sage {
 
 		gbuffer::create(width, height);
 		hbuffer::create(width, height);
+
+		createDefferedLightingPass(width, height);
+	
+		voxelize::create();
+
+		vxgi::create();
 	}
 
 	void Renderer::destroyDeffered(){
@@ -548,13 +665,96 @@ namespace sage {
 
 		modelShader.Delete();
 
-		chunkShader.Delete();
+		//chunkShader.Delete();
 		compShader.Delete();
 
 		postProcessShader.Delete();
 
 		gbuffer::Delete();
 		hbuffer::Delete();
+
+		deleteDefferedLightingPass();
+
+		voxelize::destroy();
+
+		vxgi::destroy();
+	}
+
+	void Renderer::createDefferedLightingPass(int width, int height){
+		glGenFramebuffers(1, &deferredLightingFBO);
+		glBindFramebuffer(GL_FRAMEBUFFER, deferredLightingFBO);
+		// GEN TEX and bind tex to fbo
+		glGenTextures(1, &deferredLightingColour);
+		glBindTexture(GL_TEXTURE_2D, deferredLightingColour);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB16F, width, height, 0, GL_RGB, GL_FLOAT, NULL);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, deferredLightingColour, 0);
+
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+		deferredLightingPassCreated = true;
+
+		deferredLightingShader.LoadShader("Asset/Shader/generic/renderquad.vert", "Asset/Shader/deffered/defferedLightingPass.frag");
+	}
+
+	void Renderer::deleteDefferedLightingPass(){
+		glDeleteFramebuffers(1, &deferredLightingFBO);
+		glDeleteTextures(1, &deferredLightingColour);
+
+		deferredLightingFBO = 0;
+		deferredLightingColour = 0;
+
+		deferredLightingPassCreated = false;
+
+		deferredLightingShader.Delete();
+	}
+
+	void Renderer::resizeDefferedLightingPass(int width, int height){
+		if (!deferredLightingPassCreated) return;
+		glBindTexture(GL_TEXTURE_2D, deferredLightingColour);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB16F, width, height, 0, GL_RGB, GL_FLOAT, NULL);
+	}
+
+	void Renderer::drawDefferedLightingPass(GLuint albedo, GLuint normal, GLuint depth, GLuint position, GLuint arm, GLuint emission, GLuint SSAO){
+		glBindFramebuffer(GL_FRAMEBUFFER, deferredLightingFBO);
+		glClear(GL_COLOR_BUFFER_BIT);
+
+		deferredLightingShader.Activate();
+
+		deferredLightingShader.setHandleui64ARB("skybox", skybox->fetchTextureHandle());
+
+		deferredLightingShader.setTexture2D(0, albedo);
+		deferredLightingShader.setTexture2D(1, normal);
+		deferredLightingShader.setTexture2D(2, depth);
+		deferredLightingShader.setTexture2D(3, position);
+		deferredLightingShader.setTexture2D(4, arm);
+		deferredLightingShader.setTexture2D(5, emission);
+		deferredLightingShader.setTexture2D(6, SSAO);
+
+
+		// more hard written trash shhhh
+		//deferredLightingShader.setTexture3D(6, vxgi::albedoVolume[0]->fetchID());
+
+		//deferredLightingShader.setVec3("vxPosition", glm::vec3(vxgi::positionScale[0]));
+		//deferredLightingShader.setVec3("vxScale", glm::vec3(vxgi::positionScale[0].w));
+
+		
+		std::array<uint64_t, 4> albedoHandles;
+		for (size_t i = 0; i < 4; i++){
+			albedoHandles[i]   = vxgi::albedoVolume[i]->fetchTextureHandle();
+		}
+		/**/
+		
+		// 64-v-ARB for vector 
+		glUniformHandleui64vARB(glGetUniformLocation(deferredLightingShader.getID(), "albedoVolumes"), 4, albedoHandles.data());
+		glProgramUniform4fv(deferredLightingShader.getID(), glGetUniformLocation(deferredLightingShader.getID(), "positionScales"), 4, glm::value_ptr(vxgi::positionScale[0]));
+
+		RenderQuad::draw();
+
+		//glBindFramebuffer(GL_FRAMEBUFFER, 0);
 	}
 
 }

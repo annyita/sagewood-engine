@@ -60,7 +60,7 @@ namespace sage {
 		std::string type = "NULL";
 
 		GLuint ID;
-		uint64_t textureHandle; // for bindless
+		uint64_t textureHandle = 0; // for bindless
 		GLuint slot = 0;
 		bool freeable = false;
 

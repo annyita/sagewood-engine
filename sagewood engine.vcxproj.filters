@@ -76,6 +76,18 @@
     <Filter Include="Asset\Shader\voxel">
       <UniqueIdentifier>{4133c0c9-61b5-4ca4-87ba-5f4482ba091f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Asset\Shader\deffered">
+      <UniqueIdentifier>{4256e687-a1aa-4971-92a2-cd02a481fdf1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\render\pipeline\swrt">
+      <UniqueIdentifier>{056b683b-034d-40cb-8320-8d70a6b4db3a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\render\pipeline\swrt\voxel">
+      <UniqueIdentifier>{8c7aaee9-a807-4c7c-9e7f-080aa5ab0fba}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Asset\Shader\swrt">
+      <UniqueIdentifier>{b7bf30cb-caed-4bc2-aaa2-a392ff4cd1f2}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\core\main.cpp">
@@ -198,6 +210,21 @@
     <ClCompile Include="src\game\voxel\vxGame.cpp">
       <Filter>Source Files\game\voxel</Filter>
     </ClCompile>
+    <ClCompile Include="src\render\buffer\SSBO.cpp">
+      <Filter>Source Files\render\buffer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\manager\lights.cpp">
+      <Filter>Source Files\render\manager</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\object\texture3D.cpp">
+      <Filter>Source Files\render\object</Filter>
+    </ClCompile>
+    <ClCompile Include="src\util\imageWrite.cpp">
+      <Filter>Source Files\util</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\accelerate.cpp">
+      <Filter>Source Files\physics</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\core\swApp.h">
@@ -272,9 +299,6 @@
     <ClInclude Include="src\physics\dynamics.h">
       <Filter>Source Files\physics</Filter>
     </ClInclude>
-    <ClInclude Include="src\render\object\texture2Darray.h">
-      <Filter>Source Files\render\object</Filter>
-    </ClInclude>
     <ClInclude Include="src\core\swSTB_IMAGE.h">
       <Filter>Source Files\core</Filter>
     </ClInclude>
@@ -344,6 +368,30 @@
     <ClInclude Include="src\render\pipelines\hbuffer.h">
       <Filter>Source Files\render\pipeline</Filter>
     </ClInclude>
+    <ClInclude Include="src\render\buffer\SSBO.h">
+      <Filter>Source Files\render\buffer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\manager\lights.h">
+      <Filter>Source Files\render\manager</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\object\texture3D.h">
+      <Filter>Source Files\render\object</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\pipelines\swrt\voxel\voxelize.h">
+      <Filter>Source Files\render\pipeline\swrt\voxel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\util\imageWrite.h">
+      <Filter>Source Files\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\accelerate.h">
+      <Filter>Source Files\physics</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\pipelines\swrt\voxel\vxgi.h">
+      <Filter>Source Files\render\pipeline\swrt\voxel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\object\texture2Darray.h">
+      <Filter>Source Files\render\pipeline\swrt\voxel</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="Asset\Shader\forward.vert">
@@ -402,6 +450,21 @@
     </None>
     <None Include="Asset\Shader\gbufferBackground.vert">
       <Filter>Asset\Shader</Filter>
+    </None>
+    <None Include="Asset\Shader\deffered\defferedLightingPass.frag">
+      <Filter>Asset\Shader\deffered</Filter>
+    </None>
+    <None Include="Asset\Shader\swrt\meshVoxelize.vert">
+      <Filter>Asset\Shader\swrt</Filter>
+    </None>
+    <None Include="Asset\Shader\swrt\meshVoxelize.frag">
+      <Filter>Asset\Shader\swrt</Filter>
+    </None>
+    <None Include="Asset\Shader\swrt\meshVoxelize.geom">
+      <Filter>Asset\Shader\swrt</Filter>
+    </None>
+    <None Include="Asset\Shader\swrt\isotropicMip.comp">
+      <Filter>Asset\Shader\swrt</Filter>
     </None>
   </ItemGroup>
 </Project>

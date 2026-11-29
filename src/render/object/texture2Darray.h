@@ -35,6 +35,10 @@ namespace sage {
 		void create(std::vector<std::string>& paths, const char* type, GLsizei width, GLsizei height, GLuint slot);
 		void Delete();
 
+		void Bind(); // assumes slot
+		void Bind(GLuint slot);
+		void Unbind();
+
 		GLuint fetchID() const { return ID; };
 		GLuint fetchSlot() const { return slot; };
 		uint64_t fetchTextureHandle() const { return textureHandle; };
@@ -42,7 +46,7 @@ namespace sage {
 
 	private:
 		GLuint ID = 0;
-		uint64_t textureHandle; // for bindless
+		uint64_t textureHandle = 0; // for bindless
 		GLuint slot = 0;
 
 		std::string type = "NULL";

@@ -35,7 +35,8 @@ namespace sage {
 		Camera camera{ width, height, glm::vec3(0.0)};
 		entityHandler scene{};
 		//vxWorld mainWorld{};
-		vxGame mainVxGame{};
-		Renderer mainRenderer{ mainWindow, scene, mainVxGame }; // , mainWorld 
+		//vxGame mainVxGame{};
+		//Renderer mainRenderer{ mainWindow, scene, mainVxGame }; // , mainWorld 
+		Renderer mainRenderer{ mainWindow, scene }; // , mainWorld 
 	};
 }

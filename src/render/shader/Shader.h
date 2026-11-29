@@ -87,8 +87,8 @@ namespace sage {
 		const void setVec3Vector(int slot, GLsizei count, const GLfloat* value) { glUniform3fv(slot, count, value); }
 		const void setVec4Vector(const char* uniform, GLsizei count, const GLfloat* value) { glUniform4fv(glGetUniformLocation(ID, uniform), count, value); }
 		const void setVec4Vector(int slot, GLsizei count, const GLfloat* value) { glUniform4fv(slot, count, value); }
-		const void setMat3(const char* uniform, glm::mat4 uniformMat3) { glUniformMatrix3fv(glGetUniformLocation(ID, uniform), 1, GL_FALSE, glm::value_ptr(uniformMat3)); }
-		const void setMat3(int slot, glm::mat4 uniformMat3) { glUniformMatrix3fv(slot, 1, GL_FALSE, glm::value_ptr(uniformMat3)); }
+		const void setMat3(const char* uniform, glm::mat3 uniformMat3) { glUniformMatrix3fv(glGetUniformLocation(ID, uniform), 1, GL_FALSE, glm::value_ptr(uniformMat3)); }
+		const void setMat3(int slot, glm::mat3 uniformMat3) { glUniformMatrix3fv(slot, 1, GL_FALSE, glm::value_ptr(uniformMat3)); }
 		const void setMat4(const char* uniform, glm::mat4 uniformMat4) { glUniformMatrix4fv(glGetUniformLocation(ID, uniform), 1, GL_FALSE, glm::value_ptr(uniformMat4)); }
 		const void setMat4(int slot, glm::mat4 uniformMat4) { glUniformMatrix4fv(slot, 1, GL_FALSE, glm::value_ptr(uniformMat4)); }
 		const void setBool(const char* uniform, bool uniformBool) { glUniform1i(glGetUniformLocation(ID, uniform), uniformBool ? 1 : 0); }

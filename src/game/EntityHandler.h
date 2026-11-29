@@ -6,6 +6,7 @@
 
 #include <render/object/Mesh.h>
 #include <render/object/Model.h>
+#include <render/manager/lights.h>
 
 namespace sage {
 
@@ -17,6 +18,7 @@ namespace sage {
 			type_model = 1
 		};
 
+		// core components
 		struct transformation {
 			glm::vec3 position = glm::vec3(0.0f);
 			glm::vec3 rotation = glm::vec3(0.0f);
@@ -35,6 +37,7 @@ namespace sage {
 			uint64_t renderid = -1;
 			int renderIndex = 0;
 		};
+		// core componenets
 
 		struct entity {
 			std::string name = "NULL";

@@ -3,6 +3,7 @@
 #include<fstream>
 #include<sstream>
 #include<vector>
+#include<array>
 
 #include <stb/stb_image.h>
 
@@ -22,9 +23,7 @@ namespace sage {
 		this->type = type;
 		this->slot = slot;
 
-		std::vector<std::string> paths;
-
-		paths.reserve(6);
+		std::array<std::string, 6> paths;
 
 		std::ifstream SkyboxJson(std::string(root) + filename);
 		if (SkyboxJson.is_open()) {

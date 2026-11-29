@@ -84,7 +84,7 @@ namespace sage {
         // first is slot then how many varables, these are all vec3 and 2
         VAO.LinkAttrib(nVBO, 0, 3, GL_FLOAT, GL_FALSE, stride, (void*)offsetof(Vertex, position));
         VAO.LinkAttrib(nVBO, 1, 3, GL_FLOAT, GL_FALSE, stride, (void*)offsetof(Vertex, normal));
-        //VAO.LinkAttrib(nVBO, 2, 3, GL_FLOAT, GL_FALSE, stride, (void*)offsetof(Vertex, color));
+        VAO.LinkAttrib(nVBO, 2, 3, GL_FLOAT, GL_FALSE, stride, (void*)offsetof(Vertex, colour));
         VAO.LinkAttrib(nVBO, 3, 2, GL_FLOAT, GL_FALSE, stride, (void*)offsetof(Vertex, uv));
         VAO.LinkAttrib(nVBO, 4, 3, GL_FLOAT, GL_FALSE, stride, (void*)offsetof(Vertex, tangent));
         VAO.LinkAttrib(nVBO, 5, 3, GL_FLOAT, GL_FALSE, stride, (void*)offsetof(Vertex, biTangent));

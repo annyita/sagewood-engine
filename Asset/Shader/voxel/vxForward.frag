@@ -33,7 +33,6 @@ layout (std140, binding = 1) uniform camera {
 
 // gonna use phong blin & lamertion
 vec3 directLight(vec3 direction, vec3 colour, float specularPower, vec3 position, vec3 normal, float roughness){
-
 	float shadow = 0.0f;
 
 	float diffuse = max(dot(normal, direction), 0.0f);

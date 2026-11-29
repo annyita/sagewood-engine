@@ -127,12 +127,12 @@ vec3 spawnSharpenedImage(sampler2D image, vec2 texCoord2, float weight) {
 
 
 void main(){
-    #if renderer == forward
+    //#if renderer == forward
     vec3 colour = texture(renderTargetTexture , texCoord).rgb;
-    #endif
-    #if renderer == deffered
-    vec3 colour = spawnSharpenedImage(renderTargetTexture , texCoord, 0.3).rgb;
-    #endif
+    //#endif
+    //#if renderer == deffered
+    //vec3 colour = spawnSharpenedImage(renderTargetTexture , texCoord, 0.3).rgb;
+    //#endif
 
     float depth = texture(depthTexture, texCoord).r;
     float ssao = texture(ssaoColour, texCoord).r;
@@ -148,7 +148,6 @@ void main(){
 
     #if renderer == forward
     vec3 combined = colour * ssao; // ;//
-    //vec3 combined = saturate(colour * ssao, 1.0);
     #endif
     #if renderer == deffered
     vec3 combined = colour;

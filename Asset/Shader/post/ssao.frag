@@ -12,6 +12,8 @@ layout (std140, binding = 0) uniform general {
 	float priorTime;
 	float deltatime; 
 	int frame; 
+    uvec2 blueNoiseHandle; // uint64_t
+    uvec2 bayerMatrixHandle; // uint64_t
 } generalData;
 
 layout (std140, binding = 1) uniform camera {
@@ -36,7 +38,8 @@ uniform vec3 samples[64];
 // parameters
 int kernelSize = 64;
 //float radius = 3.5; // def 0.5
-float radius = 1.0; // def 0.5
+//float radius = 1.0; // def 0.5
+float radius = 0.5;
 float bias = 0.025;
 float power = 2.0;
 

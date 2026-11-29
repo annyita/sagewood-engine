@@ -5,7 +5,7 @@ namespace sage {
 		glGenBuffers(1, &ID);
 		glBindBuffer(GL_UNIFORM_BUFFER, ID);
 
-		glBufferData(GL_UNIFORM_BUFFER, size, nullptr, GL_DYNAMIC_DRAW); // GL_DYNAMIC_DRAW, GL_STATIC_DRAW
+		glBufferData(GL_UNIFORM_BUFFER, size, nullptr, drawflag); // GL_DYNAMIC_DRAW, GL_STATIC_DRAW
 		glBindBuffer(GL_UNIFORM_BUFFER, 0);
 	}
 
@@ -14,9 +14,11 @@ namespace sage {
 		glBufferSubData(GL_UNIFORM_BUFFER, 0, size, data);
 		glBindBuffer(GL_UNIFORM_BUFFER, 0);
 	}
+	
 	void UBO::bind(GLuint binding){
 		glBindBufferBase(GL_UNIFORM_BUFFER, binding, ID);
 	}
+
 	void UBO::Delete(){
 		if (ID != 0) {
 			glDeleteBuffers(1, &ID);

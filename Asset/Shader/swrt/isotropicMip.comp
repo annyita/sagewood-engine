@@ -1,0 +1,37 @@
+#version 460 core
+
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 8) in;
+
+layout(binding = 0) uniform sampler3D srcMip;
+layout(rgba16f, binding = 1) uniform writeonly image3D dstMip;
+
+uniform int mipLvl;
+
+void main(){
+	ivec3 dstPos  = ivec3(gl_GlobalInvocationID.xyz);
+	ivec3 dstSize = imageSize(dstMip);
+
+	if (any(greaterThanEqual(dstPos, dstSize))) {
+		return;
+	}
+
+	ivec3 srcBase = dstPos * 2;
+	vec3 sumRadiance = vec3(0.0);
+	float sumAlpha = 0.0;
+
+	for (int z = 0; z < 2; z++)
+		for (int y = 0; y < 2; y++)
+			for (int x = 0; x < 2; x++){
+	
+				vec4 v = texelFetch(srcMip, srcBase + ivec3(x, y, z), mipLvl);
+				sumRadiance += v.rgb;
+				sumAlpha += v.a;
+	}
+
+	float avgAlpha = sumAlpha * 0.125;
+
+	vec3 normalizedRadiance = (sumAlpha > 0.0) ? (sumRadiance / sumAlpha) : vec3(0.0);
+	vec4 result = vec4(normalizedRadiance * avgAlpha, avgAlpha);
+
+	imageStore(dstMip, dstPos, result);
+}

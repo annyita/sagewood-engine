@@ -16,8 +16,8 @@
 #include <game/voxel/vxGame.h>
 
 #include <render/object/texture2Darray.h>
-
 #include <render/object/cubemap.h>
+#include <render/object/texture3D.h>
 
 namespace sage {
 
@@ -30,7 +30,8 @@ namespace sage {
 		deferred = 2
 		};
 
-		Renderer(Window& window, entityHandler& eh, vxGame& game); // 
+		//Renderer(Window& window, entityHandler& eh, vxGame& game); // 
+		Renderer(Window& window, entityHandler& eh); // 
 		~Renderer();
 
 		Renderer(const Renderer&) = delete;
@@ -68,8 +69,11 @@ namespace sage {
 		void drawSceneDeffered();
 		void drawEntites(Shader& shader);
 		void drawEntitesVelocity(Shader& shader);
+		void drawEntitiesVoxelize(int cascadeIndex, int msaaSamples);
 		void renderPostProcess(GLuint colour, GLuint depth);
 		void presentToRenderTarget(GLuint TID, glm::vec3 clearColour);
+
+		void generateVolumeMips(int cascadeIndex, int mipcount);
 
 		Window& mainWindow;
 		entityHandler& scene;
@@ -78,10 +82,11 @@ namespace sage {
 		Shader dbgCubeForward;
 
 		// vx
-		vxGame& mainVxGame;
-		Shader chunkShader;
+		//vxGame& mainVxGame;
+		//Shader chunkShader;
 
 		Cubemap* skybox;
+		//Texture3D* vxVolume;
 
 		renderers currentRenderer = renderers::none;
 		// UBOS
@@ -91,6 +96,8 @@ namespace sage {
 			float priorTime;
 			float deltatime; 
 			int frame; 
+			uint64_t blueNoiseHandle;
+			uint64_t bayerMatrixHandle;
 		};
 
 		generalUBOData generalData{};
@@ -116,6 +123,8 @@ namespace sage {
 
 		UBO generalUBO{};
 		UBO cameraUBO{};
+
+		Texture2D* bluenoise;
 		
 
 		// render target
@@ -150,5 +159,15 @@ namespace sage {
 
 		void createDeferred(int width, int height);
 		void destroyDeffered();
+
+		GLuint deferredLightingFBO;
+		GLuint deferredLightingColour;
+		Shader deferredLightingShader;
+		bool deferredLightingPassCreated = false;
+
+		void createDefferedLightingPass(int width, int height);
+		void deleteDefferedLightingPass();
+		void resizeDefferedLightingPass(int width, int height);
+		void drawDefferedLightingPass(GLuint albedo, GLuint normal, GLuint depth, GLuint position, GLuint arm, GLuint emission, GLuint SSAO);
 };
 }

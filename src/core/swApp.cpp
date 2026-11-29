@@ -17,6 +17,8 @@
 
 #define editorEnabled 1;
 
+// temporary
+#include <render/manager/lights.h>
 
 namespace sage {
 
@@ -26,7 +28,7 @@ namespace sage {
 			return;
 		}
 
-		mainWindow.setWindowIcon("Asset/Texture/missing.png");
+		mainWindow.setWindowIcon("Asset/Texture/swelogo.png");
 		mainWindow.setVSync(false);
 	}
 
@@ -42,15 +44,16 @@ namespace sage {
 
 		mainRenderer.createContext();
 		mainRenderer.createBuffers();
-		mainRenderer.setRenderer(Renderer::renderers::forward, width, height);
+		//mainRenderer.setRenderer(Renderer::renderers::forward, width, height);
+		mainRenderer.setRenderer(Renderer::renderers::deferred, width, height);
 
 		swImGui::createContext(mainWindow.getWindowPointer());
 
-		mainVxGame.createWorld(UUID::returnHandle());
+		//mainVxGame.createWorld(UUID::returnHandle());
 
 		float ac = 0.0f;
 		camera.far = 1000.0f;
-		//camera.doJitter = true;
+		camera.doJitter = true;
 
 		#if editorEnabled == 1
 		mainRenderer.doCustomVPScaling = true;// custom vp scaling for imgui
@@ -58,11 +61,31 @@ namespace sage {
 
 		entityHandler::entity erato;
 		erato.name = "erato";
-		erato.transform.scale = glm::vec3(0.05f);
+		//erato.transform.scale = glm::vec3(0.05f);
+		erato.transform.scale = glm::vec3(1.0f);
 		erato.render.renderType = entityHandler::type_model;
-		erato.render.renderid = modelManager::create("Asset/Model/erato/erato.obj");
+		//erato.render.renderid = modelManager::create("Asset/Model/erato/erato.obj");
+		//erato.render.renderid = modelManager::create("Asset/Model/bistro/Bistro.gltf");
+		//erato.render.renderid = modelManager::create("Asset/Model/subway/subway.gltf");
+		erato.render.renderid = modelManager::create("Asset/Model/birdscene/modularBirdBatched.gltf");
+		//erato.render.renderid = modelManager::create("Asset/Model/intel sponza converted/main_sponza.gltf");
+		//
+		erato.render.doCullFace = false;
 		scene.create(std::move(erato));
 		scene.transform(scene.entities.size() - 1);
+
+		swLights::light newLight;
+		//newLight.colourintensity = glm::vec4(1.0, 0.0, 0.0, 1.0);
+		//newLight.type = 0;
+		//newLight.positionRadius = glm::vec4(-5.0, 2.0, 0.0, 15.0);
+		//swLights::createLight(newLight, 0);
+
+		newLight.colourintensity = glm::vec4(1.0, 1.0, 1.0, 1.0) * 0.5f;
+		newLight.type = 2;
+		newLight.direction = glm::vec4(1.0f, 0.0f, 0.0f, 0.0);
+		//swLights::createLight(newLight, 1);
+
+		//swLights::upload();
 
 		GLFWwindow* windowPointer = mainWindow.getWindowPointer();
 
@@ -84,8 +107,8 @@ namespace sage {
 			camera.updateHaltonJitter(0.7);
 			camera.updateMatrix();
 
-			mainVxGame.updateRender(camera.position);
-			mainVxGame.update(windowPointer, camera.position, camera.Orientation);
+			//mainVxGame.updateRender(camera.position);
+			//mainVxGame.update(windowPointer, camera.position, camera.Orientation);
 
 			mainRenderer.updateGeneralUBO(Time::mainTimer.time, Time::mainTimer.priorTime, Time::mainTimer.deltatime, Time::mainTimer.frame);
 			mainRenderer.updateCameraUBO(camera);
@@ -115,7 +138,7 @@ namespace sage {
 		// retreve thread
 		workerThread.join();
 		
-		mainVxGame.destroyWorld();
+		//mainVxGame.destroyWorld();
 
 		swImGui::cleanContext();
 
@@ -130,7 +153,7 @@ namespace sage {
 		while (!mainWindow.shouldClose()) {
 			Time::updateTimer(Time::workerTimer);
 
-			mainVxGame.updateWorker();
+			//mainVxGame.updateWorker();
 
 		}
 	}

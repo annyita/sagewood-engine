@@ -8,7 +8,6 @@ namespace sage {
 
 	class UBO{
 	public:
-
 		void create(GLenum drawflag, size_t size);
 		void update(const void* data, size_t size);
 		void bind(GLuint binding);
@@ -18,7 +17,7 @@ namespace sage {
 		void Delete();
 
 	private:
-		GLuint ID;
+		GLuint ID = 0;
 	};
 
 }
