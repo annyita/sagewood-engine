@@ -1,9 +1,4 @@
-# sagewood engine
-
-readme wip
-
-### Features:
----
+## Features:
 #### Graphics:
 ~~~
 . Forward Renderer (WIP)
