@@ -25,95 +25,25 @@ uniform float emissionPowerFactor;
 
 uniform vec3 vxPosition;
 uniform vec3 vxScale;
-/**/
-struct light {
-	vec4 colourintensity; // 16 (colour + intensity)
-	vec4 positionRadius; // 32
-	vec4 direction; // 48
-	float attenuation; // 52
-	float pad; // 56
-	float pad2; // 60
-	int type; // 64
-};
 
-layout(std430, binding = 0) buffer lightBuffer {
-    light lights[];
-};
+#include "../include/light.glsl"
 
-// gonna use phong blin & lamertion
-vec3 directLight(vec3 direction, vec3 colour, float specularPower, vec3 position, vec3 normal){
-	float shadow = 0.0f;
-
-	float diffuse = max(dot(normal, direction), 0.0f);
-	float diffuseTerm = diffuse * (1.0f - shadow);
-	return diffuseTerm * colour;
-}
-
-vec3 spotLight(vec3 lightPosition, vec3 direction, vec3 colour, float specularPower, vec3 position, vec3 normal){
-    // controls how big the area that is lit up is
-    float outerCone = 0.90f;
-    float innerCone = 0.95f;
-
-    // ambient lighting
-    //float ambient = 0.0f;
-
-    float shadow = 0.0;
-
-    vec3 lightDirection = normalize(lightPosition - position);
-    float diffuse = max(dot(normal, lightDirection), 0.0f);
-
-    // calculates the intensity of the crntPos based on its angle to the center of the light cone
-    float angle = dot(direction, -lightDirection); // direction
-    float inten = clamp( (angle - outerCone) / (innerCone - outerCone), 0.0f, 1.0);
-
-    float diffuseTerm = (diffuse * (1.0f - shadow) * inten + 0.0f);
-
-    return diffuseTerm * colour;
-}
-
-
-vec3 pointLight(vec3 lightPosition, vec3 colour, float specularPower, float radius, vec3 position, vec3 normal){
-    float shadow = 0.0;
-
-    vec3 lightVec = lightPosition - position;
-
-    // intensity of light with respect to distance
-    float dist = length(lightVec);
-    float a = 3.00f;
-    float b = 0.70f;
-    float inten = 1.0f / (a * dist * dist + b * dist + 1.0) * radius;
-
-    // ambient lighting
-    //float ambient = 0.0f;
-
-    vec3 lightDirection = normalize(lightVec);
-    float diffuse = max(dot(normal, lightDirection), 0.0f);
-    float diffuseTerm = (diffuse * (1.0f - shadow) * inten + 0.0f);
-    return diffuseTerm * colour;
-}
-
-vec3 lightDirect(vec3 position, vec3 normal){
-    vec3 colour = vec3(0.0);
-
-    for (int i = 0; i < lights.length(); i++){
-
-        light cLight = lights[i];
-
-        switch(cLight.type){
-        case 0: // TYPE_POINT
-            colour += pointLight(cLight.positionRadius.xyz, cLight.colourintensity.xyz, 1.0, cLight.positionRadius.w, position, normal);
-        break;
-        case 1: // TYPE_SPOTLIGHT
-             colour += spotLight(cLight.positionRadius.xyz, cLight.direction.xyz, cLight.colourintensity.xyz, 1.0, position, normal);
-        break;
-        case 2: // TYPE_DIRECTIONAL
-            colour += directLight(cLight.direction.xyz, cLight.colourintensity.xyz, 1.0, position, normal);
-        break;
-        }
-    }
-
-    return colour;
-}
+layout (std140, binding = 1) uniform camera {
+    mat4 camMatrix;
+    mat4 prevCamMatrix;
+    mat4 invProjection;
+    mat4 projection;
+    mat4 prevProjection;
+    mat4 invPrevProjection;
+	mat4 invView;
+    mat4 view;
+    mat4 prevView;
+    mat4 invPrevView;
+	vec4 position;
+    vec4 orientation;
+	vec2 scaledCurrentJitter;
+    vec2 scaledPreviousJitter;
+} nCamera;
 
 
 float sdBox(vec3 p, vec3 b){
@@ -147,9 +77,9 @@ void main(){
 
     //vec3 normal = normalize(iNormal);
 
-    vec3 diffuse = lightDirect(crntPos, normal) + vec3(0.771f, 0.755f, 1.0f) * 0.15;
+    vec3 diffuse = lightDirect(crntPos, normal, 1.0, nCamera.position.xyz) + vec3(0.771f, 0.755f, 1.0f) * 0.15;
 
-    vec4 final = albedo * vec4(diffuse + emission, 1.0);
+    vec4 final = vec4(albedo.rgb * diffuse + emission, albedo.a);
 
     beginInvocationInterlockARB();
     //vxPosition vxScale

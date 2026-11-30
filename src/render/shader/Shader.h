@@ -12,6 +12,7 @@
 namespace sage {
 
 	std::string get_file_contents(const char* filename);
+	std::string get_file_contents_include(const char* filename);
 	bool setDefine(std::string& contents, std::string& name, std::string& value);
 
 	struct shaderDefineArgument {
@@ -26,8 +27,6 @@ namespace sage {
 
 		Shader(const Shader&) = delete;
 		Shader& operator=(const Shader&) = delete;
-
-		bool takePath = true; // if true, tales file path, else takes actual shader code
 
 		void LoadShader(const char* vertexFile, const char* fragmentFile,
 			std::vector<shaderDefineArgument> vertexPermutations, 
@@ -59,6 +58,7 @@ namespace sage {
 	private:
 		GLuint ID = 0;
 		void compileErrors(GLuint shader, const char* type);
+		void compileErrors(GLuint shader, const char* type, const char* path);
 
 	public:
 		const void setInt(const char* uniform, int uniforIint) { glUniform1i(glGetUniformLocation(ID, uniform), uniforIint); }

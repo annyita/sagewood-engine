@@ -83,9 +83,9 @@ namespace sage {
 		newLight.colourintensity = glm::vec4(1.0, 1.0, 1.0, 1.0) * 0.5f;
 		newLight.type = 2;
 		newLight.direction = glm::vec4(1.0f, 0.0f, 0.0f, 0.0);
-		//swLights::createLight(newLight, 1);
+		swLights::createLight(newLight, 1);
 
-		//swLights::upload();
+		swLights::upload();
 
 		GLFWwindow* windowPointer = mainWindow.getWindowPointer();
 

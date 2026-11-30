@@ -3,9 +3,14 @@
 #include<fstream>
 #include<iostream>
 
+#define doCustomParser 0
+
+#include<soyszala/glsl_include.hpp>
+
 namespace sage {
 
     std::string get_file_contents(const char* filename) {
+        #if doCustomParser 1
         std::ifstream in(filename, std::ios::binary);
         if (in) {
             std::string contents;
@@ -26,6 +31,12 @@ namespace sage {
         std::cout << "Failed to open file: " << std::string(filename) << std::endl;
 
         return std::string();
+
+        #else
+
+        glsl_include::ShaderLoader Loader("#include");
+        return Loader.load_shader(filename);
+        #endif
     }
 
     bool setDefine(std::string& contents, std::string& name, std::string& value) {
@@ -58,9 +69,6 @@ namespace sage {
 
     // no path supported for now cause im not dealing with that for now
     void Shader::LoadShader(const char* vertexFile, const char* fragmentFile, std::vector<shaderDefineArgument> vertexPermutations, std::vector<shaderDefineArgument> fragmentPermutations){
-        //create shaders
-        GLuint vertexShader   = glCreateShader(GL_VERTEX_SHADER);
-        GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
 
         std::string vertexCode   = get_file_contents(vertexFile);
         std::string fragmentCode = get_file_contents(fragmentFile);
@@ -73,19 +81,23 @@ namespace sage {
         const char* vertexSource = vertexCode.c_str();
         const char* fragmentSource = fragmentCode.c_str();
 
+        //create shaders
+        GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
+        GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+
         //feed vert shader data at line 5
         glShaderSource(vertexShader, 1, &vertexSource, NULL);
         //compile into machine code
         glCompileShader(vertexShader);
         //error checking
-        compileErrors(vertexShader, "VERTEX");
+        compileErrors(vertexShader, "VERTEX", vertexFile);
 
         //feed vert shader data at line 5
         glShaderSource(fragmentShader, 1, &fragmentSource, NULL);
         //compile into machine code
         glCompileShader(fragmentShader);
         //error checking
-        compileErrors(fragmentShader, "FRAGMENT");
+        compileErrors(fragmentShader, "FRAGMENT", fragmentFile);
         //}
         //wrap then into shader 
         //create shader program
@@ -105,10 +117,6 @@ namespace sage {
 
     void Shader::LoadShaderGeom(const char* vertexFile, const char* fragmentFile, const char* geometryFile,
         std::vector<shaderDefineArgument> vertexPermutations, std::vector<shaderDefineArgument> fragmentPermutations, std::vector<shaderDefineArgument> geometryPermutations){
-        //create shaders
-        GLuint vertexShader   = glCreateShader(GL_VERTEX_SHADER);
-        GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-        GLuint geometryShader = glCreateShader(GL_GEOMETRY_SHADER);
 
         std::string vertexCode   = get_file_contents(vertexFile);
         std::string fragmentCode = get_file_contents(fragmentFile);
@@ -125,26 +133,31 @@ namespace sage {
         const char* fragmentSource = fragmentCode.c_str();
         const char* geometrySource = geometryCode.c_str();
 
+        //create shaders
+        GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
+        GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+        GLuint geometryShader = glCreateShader(GL_GEOMETRY_SHADER);
+
         //feed vert shader data at line 5
         glShaderSource(vertexShader, 1, &vertexSource, NULL);
         //compile into machine code
         glCompileShader(vertexShader);
         //error checking
-        compileErrors(vertexShader, "VERTEX");
+        compileErrors(vertexShader, "VERTEX", vertexFile);
 
         //feed vert shader data at line 5
         glShaderSource(fragmentShader, 1, &fragmentSource, NULL);
         //compile into machine code
         glCompileShader(fragmentShader);
         //error checking
-        compileErrors(fragmentShader, "FRAGMENT");
+        compileErrors(fragmentShader, "FRAGMENT", fragmentFile);
 
         //feed vert shader data at line 5
         glShaderSource(geometryShader, 1, &geometrySource, NULL);
         //compile into machine code
         glCompileShader(geometryShader);
         //error checking
-        compileErrors(geometryShader, "GEOMETRY");
+        compileErrors(geometryShader, "GEOMETRY", geometryFile);
 
         //wrap then into shader 
         //create shader program
@@ -165,17 +178,17 @@ namespace sage {
     }
 
     void Shader::LoadComputeShader(const char* computeFile, std::vector<shaderDefineArgument> computePermutations){
-        GLuint computeShader = glCreateShader(GL_COMPUTE_SHADER);
-
         std::string computeCode = get_file_contents(computeFile);
         for (size_t i = 0; i < computePermutations.size(); i++)
             setDefine(computeCode, computePermutations[i].name, computePermutations[i].value);
 
         const char*  computeSource = computeCode.c_str();
 
+        GLuint computeShader = glCreateShader(GL_COMPUTE_SHADER);
+
         glShaderSource(computeShader, 1, &computeSource, NULL);
         glCompileShader(computeShader);
-        compileErrors(computeShader, "COMPUTE");
+        compileErrors(computeShader, "COMPUTE", computeFile);
 
         ID = glCreateProgram();
         glAttachShader(ID, computeShader);
@@ -186,39 +199,29 @@ namespace sage {
     }
 
     void Shader::LoadShader(const char* vertexFile, const char* fragmentFile) {
+        std::string vertexCode = get_file_contents(vertexFile);
+        std::string fragmentCode = get_file_contents(fragmentFile);
+
+        const char* vertexSource   = vertexCode.c_str();
+        const char* fragmentSource = fragmentCode.c_str();
+
         //create shaders
         GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
         GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-
-        std::string vertexCode;
-        std::string fragmentCode;
-        const char* vertexSource;
-        const char* fragmentSource;
-
-        if (takePath) {
-            vertexCode = get_file_contents(vertexFile);
-            fragmentCode = get_file_contents(fragmentFile);
-            vertexSource = vertexCode.c_str();
-            fragmentSource = fragmentCode.c_str();
-        }
-        else {
-            vertexSource = vertexFile;
-            fragmentSource = fragmentFile;
-        }
 
         //feed vert shader data at line 5
         glShaderSource(vertexShader, 1, &vertexSource, NULL);
         //compile into machine code
         glCompileShader(vertexShader);
         //error checking
-        compileErrors(vertexShader, "VERTEX");
+        compileErrors(vertexShader, "VERTEX", vertexFile);
 
         //feed vert shader data at line 5
         glShaderSource(fragmentShader, 1, &fragmentSource, NULL);
         //compile into machine code
         glCompileShader(fragmentShader);
         //error checking
-        compileErrors(fragmentShader, "FRAGMENT");
+        compileErrors(fragmentShader, "FRAGMENT", fragmentFile);
         //}
         //wrap then into shader 
         //create shader program
@@ -237,50 +240,39 @@ namespace sage {
     }
 
     void Shader::LoadShaderGeom(const char* vertexFile, const char* fragmentFile, const char* geometryFile){
+        std::string vertexCode = get_file_contents(vertexFile);
+        std::string fragmentCode = get_file_contents(fragmentFile);
+        std::string geometryCode = get_file_contents(geometryFile);
+
+        const char* vertexSource = vertexCode.c_str();
+        const char* fragmentSource = fragmentCode.c_str();
+        const char* geometrySource = geometryCode.c_str();
+
         //create shaders
         GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
         GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
         GLuint geometryShader = glCreateShader(GL_GEOMETRY_SHADER);
-
-        std::string vertexCode; std::string fragmentCode; std::string geometryCode;
-        const char* vertexSource; const char* fragmentSource; const char* geometrySource;
-
-        if (takePath) {
-            vertexCode = get_file_contents(vertexFile);
-            fragmentCode = get_file_contents(fragmentFile);
-            geometryCode = get_file_contents(geometryFile);
-
-            vertexSource = vertexCode.c_str();
-            fragmentSource = fragmentCode.c_str();
-            geometrySource = geometryCode.c_str();
-        }
-        else {
-            vertexSource = vertexFile;
-            fragmentSource = fragmentFile;
-            geometrySource = geometryFile;
-        }
-
 
         //feed vert shader data at line 5
         glShaderSource(vertexShader, 1, &vertexSource, NULL);
         //compile into machine code
         glCompileShader(vertexShader);
         //error checking
-        compileErrors(vertexShader, "VERTEX");
+        compileErrors(vertexShader, "VERTEX", vertexFile);
 
         //feed vert shader data at line 5
         glShaderSource(fragmentShader, 1, &fragmentSource, NULL);
         //compile into machine code
         glCompileShader(fragmentShader);
         //error checking
-        compileErrors(fragmentShader, "FRAGMENT");
+        compileErrors(fragmentShader, "FRAGMENT", fragmentFile);
 
         //feed vert shader data at line 5
         glShaderSource(geometryShader, 1, &geometrySource, NULL);
         //compile into machine code
         glCompileShader(geometryShader);
         //error checking
-        compileErrors(geometryShader, "GEOMETRY");
+        compileErrors(geometryShader, "GEOMETRY", geometryFile);
 
         //wrap then into shader 
         //create shader program
@@ -301,20 +293,14 @@ namespace sage {
     }
 
     void Shader::LoadComputeShader(const char* computeFile) {
+        std::string computeCode = get_file_contents(computeFile);
+
+        const char* computeSource = computeCode.c_str();
         GLuint computeShader = glCreateShader(GL_COMPUTE_SHADER);
-
-        std::string computeCode;
-        const char* computeSource;
-
-        if (takePath) {
-            computeCode = get_file_contents(computeFile);
-            computeSource = computeCode.c_str();
-        }
-        else { computeSource = computeFile; }
 
         glShaderSource(computeShader, 1, &computeSource, NULL);
         glCompileShader(computeShader);
-        compileErrors(computeShader, "COMPUTE");
+        compileErrors(computeShader, "COMPUTE", computeFile);
 
         ID = glCreateProgram();
         glAttachShader(ID, computeShader);
@@ -325,24 +311,23 @@ namespace sage {
     }
 
     void Shader::LoadShaderSpirv(const char* vertexFile, const char* fragmentFile){
-        //create shaders
-        GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
-        GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-
          std::string vertexCode; std::string fragmentCode;
          const void* vertexBinaryPtr = nullptr;
          const void* fragmentBinaryPtr = nullptr;
          size_t vertexSize = 0;
          size_t fragmentSize = 0;
 
-         if (takePath) {
-             vertexCode = get_file_contents(vertexFile);
-             fragmentCode = get_file_contents(fragmentFile);
-             vertexBinaryPtr = vertexCode.data();
-             fragmentBinaryPtr = fragmentCode.data();
-             vertexSize = vertexCode.size();
-             fragmentSize = fragmentCode.size();
-         }
+         vertexCode = get_file_contents(vertexFile);
+         fragmentCode = get_file_contents(fragmentFile);
+         vertexBinaryPtr = vertexCode.data();
+         fragmentBinaryPtr = fragmentCode.data();
+         vertexSize = vertexCode.size();
+         fragmentSize = fragmentCode.size();
+
+         //create shaders
+         GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
+         GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+
          glShaderBinary(1, &vertexShader, GL_SHADER_BINARY_FORMAT_SPIR_V_ARB, vertexBinaryPtr, (GLsizei)vertexSize);
          glShaderBinary(1, &fragmentShader, GL_SHADER_BINARY_FORMAT_SPIR_V_ARB, fragmentBinaryPtr, (GLsizei)fragmentSize);
 
@@ -368,11 +353,6 @@ namespace sage {
     }
 
     void Shader::LoadShaderGeomSpirv(const char* vertexFile, const char* fragmentFile, const char* geometryFile){
-        //create shaders
-        GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
-        GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-        GLuint geometryShader = glCreateShader(GL_GEOMETRY_SHADER);
-
         std::string vertexCode; std::string fragmentCode; std::string geometryCode;
         const void* vertexBinaryPtr = nullptr;
         const void* fragmentBinaryPtr = nullptr;
@@ -381,17 +361,20 @@ namespace sage {
         size_t fragmentSize = 0;
         size_t geometrySize = 0;
 
-        if (takePath) {
-            vertexCode = get_file_contents(vertexFile);
-            fragmentCode = get_file_contents(fragmentFile);
-            geometryCode = get_file_contents(geometryFile);
-            vertexBinaryPtr = vertexCode.data();
-            fragmentBinaryPtr = fragmentCode.data();
-            geometryBinaryPtr = geometryCode.data();
-            vertexSize = vertexCode.size();
-            fragmentSize = fragmentCode.size();
-            geometrySize = geometryCode.size();
-        }
+        vertexCode = get_file_contents(vertexFile);
+        fragmentCode = get_file_contents(fragmentFile);
+        geometryCode = get_file_contents(geometryFile);
+        vertexBinaryPtr = vertexCode.data();
+        fragmentBinaryPtr = fragmentCode.data();
+        geometryBinaryPtr = geometryCode.data();
+        vertexSize = vertexCode.size();
+        fragmentSize = fragmentCode.size();
+        geometrySize = geometryCode.size();
+
+        //create shaders
+        GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
+        GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+        GLuint geometryShader = glCreateShader(GL_GEOMETRY_SHADER);
 
         glShaderBinary(1, &vertexShader, GL_SHADER_BINARY_FORMAT_SPIR_V_ARB, vertexBinaryPtr, (GLsizei)vertexSize);
         glShaderBinary(1, &fragmentShader, GL_SHADER_BINARY_FORMAT_SPIR_V_ARB, fragmentBinaryPtr, (GLsizei)fragmentSize);
@@ -424,17 +407,16 @@ namespace sage {
     }
 
     void Shader::LoadComputeShaderSpirv(const char* computeFile){
-        GLuint computeShader = glCreateShader(GL_COMPUTE_SHADER);
-
         std::string computeCode;
         const void* computeBinaryPtr = nullptr;
         size_t computeSize = 0;
 
-        if (takePath) {
-            computeCode = get_file_contents(computeFile);
-            computeBinaryPtr = computeCode.data();
-            computeSize = computeCode.size();
-        }
+        computeCode = get_file_contents(computeFile);
+        computeBinaryPtr = computeCode.data();
+        computeSize = computeCode.size();
+
+        GLuint computeShader = glCreateShader(GL_COMPUTE_SHADER);
+        
         glShaderBinary(1, &computeShader, GL_SHADER_BINARY_FORMAT_SPIR_V_ARB, computeBinaryPtr, (GLsizei)computeSize);
 
         glSpecializeShader(computeShader, "main", 0, nullptr, nullptr);
@@ -482,5 +464,24 @@ namespace sage {
             }
         }
     }
+
+        void Shader::compileErrors(GLuint shaderID, const char* type, const char* path) {
+            GLint hasCompiled;
+            char infoLog[1024];
+            if (strcmp(type, "PROGRAM") != 0) {
+                glGetShaderiv(shaderID, GL_COMPILE_STATUS, &hasCompiled);
+                if (hasCompiled == GL_FALSE) {
+                    glGetShaderInfoLog(shaderID, 1024, NULL, infoLog);
+                    std::cerr << "SHADER_COMPILATION_ERROR for: " << type << "\n" << "path: " << path << "\n" << infoLog << std::endl;
+                }
+            }
+            else {
+                glGetProgramiv(shaderID, GL_LINK_STATUS, &hasCompiled);
+                if (hasCompiled == GL_FALSE) {
+                    glGetProgramInfoLog(shaderID, 1024, NULL, infoLog);
+                    std::cerr << "SHADER_LINKING_ERROR for: " << type << "\n" << "path: " << path << "\n" << infoLog << std::endl;
+                }
+            }
+        }
 
 }

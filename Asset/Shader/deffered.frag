@@ -3,6 +3,8 @@
 #extension GL_ARB_gpu_shader_int64 : enable
 #extension GL_ARB_bindless_texture : require
 
+#include "include/noise.glsl"
+
 layout(location = 0) out vec4 gAlbedo;
 layout(location = 1) out vec3 gNormal;
 layout(location = 2) out vec3 gPosition;
@@ -58,51 +60,22 @@ layout (std140, binding = 1) uniform camera {
     vec2 scaledPreviousJitter;
 } nCamera;
 
-bool animateBinaryAlpha = true;
-int totalDrawCount = 0;
-
-//  1 out, 3 in...
-float hash13(vec3 p3){
-	p3  = fract(p3 * .1031);
-    p3 += dot(p3, p3.zyx + 33.33);
-    return fract((p3.x + p3.y) * p3.z);
-}
-
-void blueNoiseOpacity(float Threshold){ // for fade out or opacity (cheap) (could fade out near farplane or nearplane)
-	sampler2D bluemap =sampler2D(generalData.blueNoiseHandle) ;
-	vec2 texSize = vec2(textureSize(bluemap, 0));
-
-	int nFrame = totalDrawCount; // crntPos
-	//if (animateBinaryAlpha)  nFrame += generalData.frame;
-	vec2 offset = vec2(fract(nFrame * 0.618), fract(nFrame * 0.133));
-
-	vec2 noiseUV = (gl_FragCoord.xy / texSize) + offset;
-	
-	float noise = texture(bluemap, noiseUV).r;
-	
-	
-	// normal ranges should be 0.0f-1.0f;
-	if (noise > Threshold) discard;
-}
-
 void main(){
 	vec4 albedo = texture(texture_diffuse, texCoord);
 
 	if (albedo.a <= 0.0) discard;
-	blueNoiseOpacity(albedo.a);
-
+	blueNoiseOpacity(albedo.a, 0, sampler2D(generalData.blueNoiseHandle));
 
 	vec3 nNormal = normalize(iNormal);
 	vec3 nTangent = normalize(Tangent);
 	vec3 nBitangent = normalize(Bitangent);
 
 	vec3 normalTex = normalize(texture(texture_normal, texCoord).rgb * 2.0f - 1.0f);
-	//vec3 normalTex = normalize(vec3(0.5f, 0.5f, 1.0f) * 2.0f - 1.0f);
 	mat3 nTBN = mat3(nTangent, nBitangent, nNormal);
 
 	gAlbedo = albedo;
 	gNormal = normalize(nTBN * normalTex);
-	//gNormal = normalize(normalTex);
+	//gNormal = normalize(nNormal);
 	gPosition = crntPos;
 	gSpecular = texture(texture_roughness, texCoord).rgb;
 	gEmission = texture(texture_emission, texCoord).rgb * emissionPowerFactor;// * 50.0;

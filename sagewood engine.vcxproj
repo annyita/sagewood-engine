@@ -133,6 +133,13 @@
     <None Include="Asset\Shader\gbufferBackground.frag" />
     <None Include="Asset\Shader\gbufferBackground.vert" />
     <None Include="Asset\Shader\generic\renderquad.vert" />
+    <None Include="Asset\Shader\include\common.glsl" />
+    <None Include="Asset\Shader\include\depth.glsl" />
+    <None Include="Asset\Shader\include\hashes.glsl" />
+    <None Include="Asset\Shader\include\light.glsl" />
+    <None Include="Asset\Shader\include\noise.glsl" />
+    <None Include="Asset\Shader\include\raytrace.glsl" />
+    <None Include="Asset\Shader\include\reconstruction.glsl" />
     <None Include="Asset\Shader\post\composition.frag" />
     <None Include="Asset\Shader\post\historypass.frag" />
     <None Include="Asset\Shader\post\postProcess.frag" />

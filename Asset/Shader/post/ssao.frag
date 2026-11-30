@@ -43,40 +43,7 @@ float radius = 0.5;
 float bias = 0.025;
 float power = 2.0;
 
-vec3 viewPosFromDepth(float depth, mat4 invProjMatrix, vec2 uv) {
-    float z = depth * 2.0 - 1.0;
-
-    vec4 clipSpacePosition = vec4(uv * 2.0 - 1.0, z, 1.0);
-    vec4 viewSpacePosition = invProjMatrix * clipSpacePosition;
-
-    // Perspective division
-    viewSpacePosition /= viewSpacePosition.w;
-
-    return viewSpacePosition.xyz;
-}
-
-// thanks dustmite
-vec3 getViewPos(vec2 uv, mat4 invProj){
-    float depth = texture(depthTexture, uv).r;
-    vec4 ndc = vec4(uv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
-    vec4 vp = invProj * ndc;
-    return vp.xyz / vp.w;
-}
-
-vec3 reconstructViewNormal(vec2 uv, vec3 vp, mat4 invProj){
-    vec2 texelSize = 1.0 / textureSize(depthTexture, 0);
-    vec3 viewTop = getViewPos(uv + vec2(0.0, texelSize.y), invProj);
-    vec3 viewRight = getViewPos(uv + vec2(texelSize.x, 0.0), invProj);
-    
-    vec3 dx = viewRight - vp;
-    vec3 dy = viewTop - vp;
-    
-    return normalize(cross(dx, dy));
-}
-
-vec3 reconstructWorldNormal(vec2 uv, vec3 vp, mat4 invProj, mat4 invView){
-    return normalize(mat3(invView) * reconstructViewNormal(uv, getViewPos(uv, invProj), invProj) );
-}
+#include "../include/reconstruction.glsl"
 
 void main(){
     // inputs
@@ -88,7 +55,7 @@ void main(){
     }
 
     vec3 position = viewPosFromDepth(depth, nCamera.invProjection, texCoord);
-    vec3 normal = reconstructViewNormal(texCoord, getViewPos(texCoord, nCamera.invProjection), nCamera.invProjection);
+    vec3 normal = reconstructViewNormal(texCoord, getViewPos(texCoord, nCamera.invProjection, depthTexture), nCamera.invProjection, depthTexture);
     vec3 randomVector = normalize(texture(noiseTexture, texCoord * noiseScale).rgb);
 
     // TBN

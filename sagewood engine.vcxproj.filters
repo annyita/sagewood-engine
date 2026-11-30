@@ -88,6 +88,9 @@
     <Filter Include="Asset\Shader\swrt">
       <UniqueIdentifier>{b7bf30cb-caed-4bc2-aaa2-a392ff4cd1f2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Asset\Shader\include">
+      <UniqueIdentifier>{e854dd53-64b3-4430-b776-c8e2b098a856}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\core\main.cpp">
@@ -465,6 +468,27 @@
     </None>
     <None Include="Asset\Shader\swrt\isotropicMip.comp">
       <Filter>Asset\Shader\swrt</Filter>
+    </None>
+    <None Include="Asset\Shader\include\noise.glsl">
+      <Filter>Asset\Shader\include</Filter>
+    </None>
+    <None Include="Asset\Shader\include\light.glsl">
+      <Filter>Asset\Shader\include</Filter>
+    </None>
+    <None Include="Asset\Shader\include\raytrace.glsl">
+      <Filter>Asset\Shader\include</Filter>
+    </None>
+    <None Include="Asset\Shader\include\depth.glsl">
+      <Filter>Asset\Shader\include</Filter>
+    </None>
+    <None Include="Asset\Shader\include\common.glsl">
+      <Filter>Asset\Shader\include</Filter>
+    </None>
+    <None Include="Asset\Shader\include\reconstruction.glsl">
+      <Filter>Asset\Shader\include</Filter>
+    </None>
+    <None Include="Asset\Shader\include\hashes.glsl">
+      <Filter>Asset\Shader\include</Filter>
     </None>
   </ItemGroup>
 </Project>

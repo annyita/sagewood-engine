@@ -90,20 +90,8 @@ vec3 bitangents[10] = {
     vec3(0.0f, 1.0f,  0.0f)
 };
 
-uvec3 murmurHash33(uvec3 src) {
-    const uint M = 0x5bd1e995u;
-    uvec3 h = uvec3(1190494759u, 2147483647u, 3559788179u);
-    src *= M; src ^= src>>24u; src *= M;
-    h *= M; h ^= src.x; h *= M; h ^= src.y; h *= M; h ^= src.z;
-    h ^= h>>13u; h *= M; h ^= h>>15u;
-    return h;
-}
 
-// 3 outputs, 3 inputs
-vec3 hash33(vec3 src) {
-    uvec3 h = murmurHash33(floatBitsToUint(src));
-    return uintBitsToFloat(h & 0x007fffffu | 0x3f800000u) - 1.0;
-}
+#include "../include/hashes.glsl"
 
 void main(){
 

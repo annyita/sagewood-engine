@@ -44,20 +44,9 @@ layout (std140, binding = 0) uniform general {
     uvec2 bayerMatrixHandle; // uint64_t
 } generalData;
 
-
-struct light {
-	vec4 colourintensity; // 16 (colour + intensity)
-	vec4 positionRadius; // 32
-	vec4 direction; // 48
-	float attenuation; // 52
-	float pad; // 56
-	float pad2; // 60
-	int type; // 64
-};
-
-layout(std430, binding = 0) buffer lightBuffer {
-    light lights[];
-};
+#include "../include/light.glsl"
+#include "../include/raytrace.glsl"
+#include "../include/depth.glsl"
 
 uniform samplerCube skybox;
 //uniform vec3 vxPosition;
@@ -67,140 +56,6 @@ uniform samplerCube skybox;
 
 uniform sampler3D albedoVolumes[cascades];
 uniform vec4 positionScales[cascades];
-
-
-// gonna use phong blin & lamertion
-vec3 directLight(vec3 direction, vec3 colour, float specularPower, vec3 position, vec3 normal, float roughness){
-	float shadow = 0.0f;
-
-	float diffuse = max(dot(normal, direction), 0.0f);
-	float diffuseTerm = diffuse * (1.0f - shadow);
-
-	float specular = 0.0f;
-	if (diffuse != 0.0f){
-	    //vec3 reflectionDirection = reflect(-direction, normal);
-        vec3 viewDirection = normalize(nCamera.position.xyz - position);
-        vec3 halfwayVec = normalize(viewDirection + direction);
-
-        float specAmount = pow(max(dot(normal, halfwayVec), 0.0f), 16);
-        specular = specAmount * specularPower;
-
-		return ( diffuseTerm + (1.0 - roughness) * specular * (1.0f - shadow) ) * colour;
-	}
-
-	return diffuseTerm * colour;
-}
-
-vec3 spotLight(vec3 lightPosition, vec3 direction, vec3 colour, float specularPower, vec3 position, vec3 normal, float roughness){
-    // controls how big the area that is lit up is
-    float outerCone = 0.90f;
-    float innerCone = 0.95f;
-
-    // ambient lighting
-    //float ambient = 0.0f;
-
-    float shadow = 0.0;
-
-    vec3 lightDirection = normalize(lightPosition - position);
-    float diffuse = max(dot(normal, lightDirection), 0.0f);
-
-    // calculates the intensity of the crntPos based on its angle to the center of the light cone
-    float angle = dot(direction, -lightDirection); // direction
-    float inten = clamp( (angle - outerCone) / (innerCone - outerCone), 0.0f, 1.0);
-
-    float diffuseTerm = (diffuse * (1.0f - shadow) * inten + 0.0f);
-
-    float specular = 0.0f;
-    if (diffuse != 0.0f){
-        vec3 viewDirection = normalize(nCamera.position.xyz - position);
-        //vec3 reflectionDirection = reflect(-lightDirection, normal);
-
-        vec3 halfwayVec = normalize(lightDirection + viewDirection);
-
-        float specAmount = pow(max(dot(normal, halfwayVec), 0.0f), 16);
-        specular = specAmount * specularPower;
-
-        return (diffuseTerm + (1.0 - roughness) * specular * (1.0f - shadow) * inten) * colour;
-    }
-
-    return diffuseTerm * colour;
-}
-
-
-vec3 pointLight(vec3 lightPosition, vec3 colour, float specularPower, float radius, vec3 position, vec3 normal, float roughness){
-    float shadow = 0.0;
-
-    vec3 lightVec = lightPosition - position;
-
-    // intensity of light with respect to distance
-    float dist = length(lightVec);
-    float a = 3.00f;
-    float b = 0.70f;
-    float inten = 1.0f / (a * dist * dist + b * dist + 1.0) * radius;
-
-    // ambient lighting
-    //float ambient = 0.0f;
-
-    vec3 lightDirection = normalize(lightVec);
-    float diffuse = max(dot(normal, lightDirection), 0.0f);
-    float diffuseTerm = (diffuse * (1.0f - shadow) * inten + 0.0f);
-
-    float specular = 0.0f;
-    if (diffuse != 0.0f){
-        // specular lighting
-        //float specularLight = 0.50f;
-        vec3 viewDirection = normalize( nCamera.position.xyz - position);
-        //vec3 reflectionDirection = reflect(-lightDirection, normal);
-
-        vec3 halfwayVec = normalize(lightDirection + viewDirection);
-
-        float specAmount = pow(max(dot(normal, halfwayVec), 0.0f), 16);
-        specular = specAmount * specularPower;
-
-    return (diffuseTerm + (1.0 - roughness) * specular * (1.0f - shadow) * inten) * colour;
-    }
-    return diffuseTerm * colour;
-}
-
-vec3 lightDirect(vec3 position, vec3 normal, float roughness){
-    vec3 colour = vec3(0.0);
-
-    for (int i = 0; i < lights.length(); i++){
-
-        light cLight = lights[i];
-
-        switch(cLight.type){
-        case 0: // TYPE_POINT
-            colour += pointLight(cLight.positionRadius.xyz, cLight.colourintensity.xyz, 1.0, cLight.positionRadius.w, position, normal, roughness);
-        break;
-        case 1: // TYPE_SPOTLIGHT
-             colour += spotLight(cLight.positionRadius.xyz, cLight.direction.xyz, cLight.colourintensity.xyz, 1.0, position, normal, roughness);
-        break;
-        case 2: // TYPE_DIRECTIONAL
-            colour += directLight(cLight.direction.xyz, cLight.colourintensity.xyz, 1.0, position, normal, roughness);
-        break;
-        }
-    }
-
-    return colour;
-}
-
-vec3 rayDirfromCam(mat4 projection, mat4 view, vec2 uv){
-    vec4 target = projection * vec4(uv.x, uv.y, -1.0, 1.0);
-    vec3 rayDirView = normalize(target.xyz / target.w);
-    vec3 rayDirWorld = normalize(mat3(view) * rayDirView);
-
-    return normalize(rayDirWorld);
-}
-
-float linearizeDepth(float depth, float near, float far){
-	return (2.0 * near * far) / (far + near - (depth * 2.0 - 1.0) * (far - near));
-}
-
-float logisticDepth(float depth, float near, float far, float steepness = 0.5f, float offset = 5.0f){
-	float zVal = linearizeDepth(depth, near, far);
-	return (1 / (1 + exp(-steepness * (zVal - offset))));
-}
 
 float lowestRoughnessIBL = 0.0;
 
@@ -273,28 +128,6 @@ void Reflect(vec3 albedo, vec3 iNormal, vec3 viewVector, out vec3 diffuse, out v
 }
 
 vec3 fresnelSchlick(float cosTheta, vec3 F0) { return F0 + (1.0 - F0) * pow(1.0 - cosTheta, 5.0); }
-
-float rand(vec2 co){
-    return fract(sin(dot(co.xy ,vec2(12.9898, 78.233))) * 43758.5453);
-}
-
-vec3 sampleHemisphere(vec3 normal, float value){
-    float u = rand(texCoord + rand(vec2(generalData.time, value) ) );
-    float v = rand(vec2(u, rand( vec2(generalData.time, value) ) ) );
-
-    float phi = 2.0 * 3.14159265 * u;
-    float cosTheta = sqrt(1.0 - v);
-    float sinTheta = sqrt(v);
-
-    vec3 localDir = vec3(cos(phi) * sinTheta, sin(phi) * sinTheta, cosTheta);
-
-    vec3 helper = abs(normal.y) < 0.999 ? vec3(0, 1, 0) : vec3(1, 0, 0);
-    vec3 tangent = normalize(cross(helper, normal));
-    vec3 bitangent = cross(normal, tangent);
-
-    return tangent * localDir.x + bitangent * localDir.y + normal * localDir.z;
-}
-
 
 float sdBox(vec3 p, vec3 b){
     vec3 q = abs(p) - b;
@@ -426,7 +259,7 @@ void main(){
 
     //vec3 gi = vec3(0.15) * ao;
 
-	vec3 gi = (lightDirect(position, normal, arm.g) + ambient) * ao;
+	vec3 gi = (lightDirect(position, normal, arm.g, nCamera.position.xyz) + ambient) * ao;
     //float maxLod = float(textureQueryLevels(skybox) - 1);
     //float lod = arm.g * maxLod;
     //lod = min(lod, 10.0);
